@@ -124,13 +124,13 @@ namespace Sillage
                         d.cause == Cause.Impulse ? "Sa propre impulsion" : CauseName(d);
                     msg = FeedName(d.victim) + "   ·   " + reason;
                 }
-                float y = 81 + lines++ * 30;
+                bool compact=Mobile && mode==ScreenMode.Play;
+                if(compact && lines==2) break;
+                float y = (compact?232:81) + lines++ * 30;
                 bool local = human && human.index == d.killer;
-                style.fontSize = 14;
-                style.fontStyle = FontStyle.Bold;
-                style.font = font;
+                SetTypeface(14,FontStyle.Bold);
                 caption.text = msg;
-                float w = Mathf.Min(448, style.CalcSize(caption).x + 25);
+                float w = Mathf.Min(compact?320:448, style.CalcSize(caption).x + 25);
                 Box(26,y,w,26,Ink);
                 Box(26,y,3,26,local ? Gold : Red);
                 Label(msg,37,y,w-17,14,local ? Gold : Paper,TextAnchor.MiddleLeft,FontStyle.Bold,26);

@@ -17,8 +17,8 @@ namespace Sillage
                 if(slot<0) return;
             }
             for(int i=0;i<numbers.Length;i++)
-                if(motion[numbers[i]].WasPressedThisFrame()) slot=i;
-            if(motion["Outil"].WasPressedThisFrame()) slot=-1;
+                if(Down(motion[numbers[i]])) slot=i;
+            if(Down(motion["Outil"])) slot=-1;
             if(slot==-2) return;
             if(slot>=0 && bag.slots[slot].Empty) Notify("Case "+(slot+1)+" vide");
             if(choice>=0) Choose(-1);
@@ -36,18 +36,18 @@ namespace Sillage
             var fire=combat["Feu"];
             if(Items.Grenade(bag.Hand)){HandleGrenade();return;}
             if(preparingThrow)CancelThrow();
-            if(!fire.IsPressed()) releaseTrigger=false;
-            if(combat["Recharger"].WasPressedThisFrame() && p.gun) {
+            if(!Holding(fire)) releaseTrigger=false;
+            if(Down(combat["Recharger"]) && p.gun) {
                 if(p.rounds==p.gun.capacity) Notify("Chargeur plein");
                 else if(bag.ammo==0) Notify("Réserve vide");
                 else p.Use();
                 return;
             }
-            bool click=fire.WasPressedThisFrame();
-            bool repeat=fire.IsPressed() && (bag.tool || (p.gun && p.gun.automatic));
+            bool click=Down(fire);
+            bool repeat=Holding(fire) && (bag.tool || (p.gun && p.gun.automatic));
             if(releaseTrigger || (!click && (!repeat || p.action>0))) return;
             if(!p.gun && !bag.tool) {
-                if(bag.Hand==Items.Empty) Notify("E   Ramasser une arme");
+                if(bag.Hand==Items.Empty) Notify(Mobile?"Ramasser une arme":"E   Ramasser une arme");
                 else if(bag.Hand==Items.Heal && p.hp>=100) Notify("Santé au maximum");
                 else if(bag.Hand==Items.Shield && p.shield>=100) Notify("Bouclier au maximum");
                 else p.Use();
@@ -100,14 +100,14 @@ namespace Sillage
             if(nearby.Turbine) {
                 Box(x,420,428,65,Ink);
                 Box(x,420,4,65,Gold);
-                Center("E   CHOISIR     /     CAISSE À TURBINE",x,428,428,16,Gold);
+                Center((Mobile?"":"E   ")+"CHOISIR     /     CAISSE À TURBINE",x,428,428,16,Gold);
                 Center("L’ouverture déclenche un courant bruyant",x,455,428,14,Paper);
                 return;
             }
             Box(x,420,428,weapon?65:41,Ink);
             Box(x,420,4,weapon?65:41,full?Gold:Ice);
             string action=item.item==Items.Crate?"OUVRIR":full?"ÉCHANGER…":"PRENDRE";
-            Center("E   "+action+"     /     "+Items.Name(item.item,rules.weapons)+"   "+Quantity(item),
+            Center((Mobile?"":"E   ")+action+"     /     "+Items.Name(item.item,rules.weapons)+"   "+Quantity(item),
                 x,428,428,16,Paper);
             if(weapon) {
                 var w=rules.weapons[item.item];
@@ -247,7 +247,7 @@ namespace Sillage
                 ItemIcon(slot.item,x+90,196,ink);
                 Center(Items.Name(slot.item,rules.weapons),x,216,180,16,ink);
                 Center(Quantity(slot),x,240,180,14,ink);
-                if(!automation && GUI.Button(r,GUIContent.none,GUIStyle.none)) {
+                if(Click(r)) {
                     if(movingItem) {if(Replica)Send(Order.Swap,inspected,i);else bag.Swap(inspected,i);}
                     movingItem=false;
                     inspected=i;
@@ -274,7 +274,7 @@ namespace Sillage
                     ItemDetails(bag.slots[compared],left+330,330,"COMPARAISON   /   "+(compared+1),Ice);
                 else {
                     Label("COMMANDES",left+330,330,285,13,Ice);
-                    string[] keys={"Clic gauche    Tirer ou utiliser","Clic droit    Viser","R    Recharger","1 à 5    Équiper","Molette    Parcourir les objets","F    Piolet"};
+                    string[] keys=Mobile?new[]{"Tir ou utilisation à droite","Viser pour zoomer","Recharger près du tir","Toucher une case pour équiper","Piolet dans la première case","Sac pour gérer les objets"}:new[]{"Clic gauche    Tirer ou utiliser","Clic droit    Viser","R    Recharger","1 à 5    Équiper","Molette    Parcourir les objets","F    Piolet"};
                     for(int i=0;i<keys.Length;i++) Label(keys[i],left+330,377+28*i,292,15,Dim);
                 }
             }
@@ -302,7 +302,7 @@ namespace Sillage
             }
             if(Button(trading?"Annuler":"Reprendre",xButton,526,278)) SetMode(ScreenMode.Play);
             Box(left,596,944,1,new Color(.2f,.36f,.42f));
-            Label("TAB   /   ÉCHAP     Fermer",left,612,290,15,Paper);
+            if(!Mobile) Label("TAB   /   ÉCHAP     Fermer",left,612,290,15,Paper);
             Label("Les munitions en réserve sont partagées entre les armes.",left+292,612,652,15,Dim,TextAnchor.MiddleRight);
         }
     }

@@ -93,7 +93,7 @@ namespace Sillage
                     return;
                 }
             }
-            if(Button("Laisser fermée    /    Échap",cx-159,498,318))SetMode(ScreenMode.Play);
+            if(Button(Mobile?"Laisser fermée":"Laisser fermée    /    Échap",cx-159,498,318))SetMode(ScreenMode.Play);
         }
 
         void TurbineColors()

@@ -49,7 +49,7 @@ namespace Sillage
         }
         void Awake()
         {
-            Application.targetFrameRate=144;
+            Application.targetFrameRate=Mobile?30:144;
             speed=rules.simulationSpeed;
             InitInput();
             fx=gameObject.AddComponent<Effects>();
@@ -69,6 +69,13 @@ namespace Sillage
             SetMode(ScreenMode.Home);
             OrbitV2();
             CheckSessionArguments();
+#if STORMDIVE_COMPACT
+            // Respecter les dimensions demandées par le lanceur ou les tests.
+            if(!testMode && !Application.isBatchMode &&
+               !System.Array.Exists(System.Environment.GetCommandLineArgs(),
+                    a=>a.StartsWith("-screen-",System.StringComparison.OrdinalIgnoreCase)))
+                SetDisplayMode(true);
+#endif
             if (!testMode && System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sd-check")>=0)
                 gameObject.AddComponent<FlightCheck>();
         }
@@ -90,6 +97,7 @@ namespace Sillage
         }
         public void SetMode(ScreenMode next)
         {
+            if(Mobile && next!=mode) ResetFingers();
             mode=next;
             if(next!=ScreenMode.Turbine)pendingTurbine=null;
             if (showcase) showcase.gameObject.SetActive(!round);
@@ -98,7 +106,7 @@ namespace Sillage
             bool freeze=!Online && next!=ScreenMode.Home && !live && round!=null;
             Time.timeScale=freeze?0:live?speed:1;
             AudioListener.pause=freeze;
-            Cursor.lockState=live&&!automation?CursorLockMode.Locked:CursorLockMode.None;
+            Cursor.lockState=live&&!Mobile&&!automation?CursorLockMode.Locked:CursorLockMode.None;
             Cursor.visible=!live||automation;
             ignoreInput=Time.unscaledTime+.16f;
             ConfigureMaps();
@@ -245,8 +253,11 @@ namespace Sillage
         static Vector3 Route(float t)=>new(Mathf.Lerp(-218,218,t/FlightTime),124,0);
         void Update()
         {
+            if(!automation && !testMode && Keyboard.current?.f11Key.wasPressedThisFrame==true)
+                SetDisplayMode(!Screen.fullScreen);
             TickNetwork();
             if(testMode && round)CompeteForLoot();
+            if(Mobile) PollTouch();
             if(!automation) MenuKeys();
             if(!round) {OrbitV2();UpdateShowcase();return;}
             if(mode==ScreenMode.Turbine && (!pendingTurbine || !pendingTurbine.gameObject.activeSelf || !CanTake(human,pendingTurbine)))

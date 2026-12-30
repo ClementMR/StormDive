@@ -246,22 +246,55 @@ namespace Sillage
         }
 
         [MenuItem("STORMDIVE/Compiler pour Windows")]
-        public static void Windows()
+        public static void Windows() => Compile(BuildTarget.StandaloneWindows64, "Windows", ".exe");
+
+        [MenuItem("STORMDIVE/Compiler pour Linux")]
+        public static void Linux() => Compile(BuildTarget.StandaloneLinux64, "Linux", ".x86_64");
+
+        [MenuItem("STORMDIVE/Petits écrans/Linux")]
+        public static void CompactLinux() => Compile(BuildTarget.StandaloneLinux64, "LinuxCompact", ".x86_64", true);
+
+        [MenuItem("STORMDIVE/Petits écrans/Windows")]
+        public static void CompactWindows() => Compile(BuildTarget.StandaloneWindows64, "WindowsCompact", ".exe", true);
+
+        [MenuItem("STORMDIVE/Compiler pour Android")]
+        public static void Android()
+        {
+            Require(EditorUserBuildSettings.activeBuildTarget==BuildTarget.Android,
+                "Activez la plateforme Android dans les profils de compilation.");
+            EditorUserBuildSettings.buildAppBundle=false;
+            EditorUserBuildSettings.exportAsGoogleAndroidProject=false;
+            Compile(BuildTarget.Android,"Android",".apk");
+        }
+
+        static void Compile(BuildTarget target, string platform, string extension, bool compact=false)
         {
             Game();
-            const BuildTarget target = BuildTarget.StandaloneWindows64;
-            Require(BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, target),
-                "Le module Windows x86-64 n'est pas installé.");
-            Directory.CreateDirectory("Builds/Windows/STORMDIVE");
+            bool android=target==BuildTarget.Android;
+            Require(BuildPipeline.IsBuildTargetSupported(android?BuildTargetGroup.Android:BuildTargetGroup.Standalone, target),
+                $"Le module {platform} n'est pas installé.");
+            string directory = android?"Builds/Android":$"Builds/{platform}/STORMDIVE";
+            if(android || target==BuildTarget.StandaloneLinux64)
+                foreach(string file in new[]{"DejaVuSans.ttf","DejaVuSans-Bold.ttf"}) {
+                    string asset=ResourcesPath+"Fonts/"+file;
+                    Existing<Font>(asset);
+                    Require(AssetImporter.GetAtPath(asset) is TrueTypeFontImporter importer && importer.includeFontData,
+                        "Police à incorporer au lecteur : "+file);
+                }
+            Directory.CreateDirectory(directory);
+            string path = $"{directory}/STORMDIVE{extension}";
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                 target = target,
-                locationPathName = "Builds/Windows/STORMDIVE/STORMDIVE.exe",
+                extraScriptingDefines = compact ? new[]{"STORMDIVE_COMPACT"} : System.Array.Empty<string>(),
+                locationPathName = path,
                 options = BuildOptions.None
             });
-            Require(report.summary.result == BuildResult.Succeeded, "Échec de la compilation Windows.");
-            Debug.Log("STORMDIVE — Builds/Windows/STORMDIVE/STORMDIVE.exe");
+            Require(report.summary.result == BuildResult.Succeeded, $"Échec de la compilation {platform}.");
+            if(target==BuildTarget.StandaloneLinux64)
+                File.Copy(ResourcesPath+"Fonts/DejaVu-LICENSE.txt",directory+"/DejaVu-LICENSE.txt",true);
+            Debug.Log("STORMDIVE — " + path);
         }
     }
 }

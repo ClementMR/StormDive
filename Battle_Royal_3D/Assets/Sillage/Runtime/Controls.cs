@@ -23,8 +23,8 @@ namespace Sillage
             sensitivity=ProfileMigration.Number("sillage.sens",.125f);
             volume=AudioListener.volume=ProfileMigration.Number("sillage.sound",.72f);
             qwerty=ProfileMigration.Int("sillage.layout",0)!=0;
-            graphics=ProfileMigration.Int("sillage.graphics",1);
-            QualitySettings.SetQualityLevel(graphics);
+            graphics=ProfileMigration.Int("sillage.graphics",Mobile?0:1);
+            ApplyGraphics();
             SetLayout();
             if(Keyboard.current!=null)
                 Debug.Log($"Profil clavier {Keyboard.current.keyboardLayout}, {Keyboard.current.enabled}, saut {motion["Saut"].controls.Count}, interface {menus["Pause"].controls.Count}");
@@ -38,8 +38,15 @@ namespace Sillage
             PlayerPrefs.SetInt("sillage.layout",qwerty?1:0);
             PlayerPrefs.SetInt("sillage.graphics",graphics);
             PlayerPrefs.Save();
-            QualitySettings.SetQualityLevel(graphics);
+            ApplyGraphics();
             SetLayout();
+        }
+        void ApplyGraphics()
+        {
+            if(Mobile) {
+                QualitySettings.SetQualityLevel(0);
+                Application.targetFrameRate=graphics>0?60:30;
+            } else QualitySettings.SetQualityLevel(graphics);
         }
         void SetLayout()
         {
@@ -59,25 +66,25 @@ namespace Sillage
         }
         void MenuKeys()
         {
-            if(menus["Pause"].WasPressedThisFrame()) {
+            if(Down(menus["Pause"])) {
                 if(mode==ScreenMode.Network){LeaveRoom();return;}
                 if(mode==ScreenMode.Settings) {ApplySettings();SetMode(back);}
                 else if(mode==ScreenMode.Locker || mode==ScreenMode.Arsenal) EnterSalon(ScreenMode.Home);
                 else if(mode==ScreenMode.Map || mode==ScreenMode.Pause ||
                         mode==ScreenMode.Inventory || mode==ScreenMode.Gestures || mode==ScreenMode.Turbine) SetMode(ScreenMode.Play);
                 else if(mode==ScreenMode.Play) SetMode(ScreenMode.Pause);
-            } else if(menus["Sac"].WasPressedThisFrame()) {
+            } else if(Down(menus["Sac"])) {
                 if(mode==ScreenMode.Inventory) SetMode(ScreenMode.Play);
                 else if(mode==ScreenMode.Play && !human.Air) { EndGesture(); OpenBag(); }
-            } else if(menus["Expressions"].WasPressedThisFrame()) {
+            } else if(Down(menus["Expressions"])) {
                 if(mode==ScreenMode.Gestures) SetMode(ScreenMode.Play);
                 else if(mode==ScreenMode.Play && human.Ground && !human.sliding) SetMode(ScreenMode.Gestures);
-            } else if(menus["Emote"].WasPressedThisFrame()) {
+            } else if(Down(menus["Emote"])) {
                 if(mode==ScreenMode.Home) mannequin.Gesture(emote);
                 else if(mode==ScreenMode.Play) {
                     if(human.visual.Performing) EndGesture(); else PlayGesture(emote);
                 }
-            } else if(menus["Carte"].WasPressedThisFrame()) {
+            } else if(Down(menus["Carte"])) {
                 if(mode==ScreenMode.Map) SetMode(ScreenMode.Play);
                 else if(mode==ScreenMode.Play) SetMode(ScreenMode.Map);
             }
@@ -96,15 +103,16 @@ namespace Sillage
             Pilot p=human;
             var bag=p.bag;
             bool accept=Time.unscaledTime>=ignoreInput;
-            Vector2 mouse=accept?motion["Vue"].ReadValue<Vector2>()*sensitivity:Vector2.zero;
+            Vector2 mouse=accept?ViewDelta():Vector2.zero;
             if(p.aiming) mouse*=.56f;
             yaw+=mouse.x;
             p.pitch=Mathf.Clamp(p.pitch-mouse.y,-68,81);
             p.transform.rotation=Quaternion.Euler(0,yaw,0);
-            bool jump=motion["Saut"].WasPressedThisFrame();
+            bool jump=Down(motion["Saut"]);
             if(p.onboard) {if(jump) p.JumpShip();return;}
             float Read(string id)=>motion[id].ReadValue<float>();
-            Vector3 local=new(Read("Droite")-Read("Gauche"),0,Read("Avant")-Read("Arriere"));
+            Vector2 axes=MoveAxes();
+            Vector3 local=new(axes.x,0,axes.y);
             Vector3 direction=p.transform.rotation*local.normalized;
             // Espace pendant un saut depuis un toit déploie aussi le planeur.
             if(jump && !p.Air && !p.Ground && p.ToggleGlider()) jump=false;
@@ -116,32 +124,32 @@ namespace Sillage
                 return;
             }
             if(p.visual.Performing && (direction.sqrMagnitude>0 || jump || !p.Ground ||
-                motion["Bas"].IsPressed() || motion["Mur"].IsPressed() || motion["Sol"].IsPressed() ||
-                motion["Rampe"].IsPressed() || (accept && (combat["Feu"].IsPressed() || combat["Viser"].IsPressed()
-                || combat["Prendre"].IsPressed() || combat["Recharger"].IsPressed())))) EndGesture();
+                Holding(motion["Bas"]) || Holding(motion["Mur"]) || Holding(motion["Sol"]) ||
+                Holding(motion["Rampe"]) || (accept && (Holding(combat["Feu"]) || Holding(combat["Viser"])
+                || Holding(combat["Prendre"]) || Holding(combat["Recharger"]))))) EndGesture();
             p.TickAction();
-            bool sprint=motion["Sprint"].IsPressed() && !p.aiming;
-            p.Walk(direction*(sprint?8.7f:p.aiming?3.5f:5.7f),jump,motion["Bas"].IsPressed(),
-                sprint&&motion["Bas"].WasPressedThisFrame());
+            bool sprint=Holding(motion["Sprint"]) && !p.aiming;
+            p.Walk(direction*(sprint?8.7f:p.aiming?3.5f:5.7f),jump,Holding(motion["Bas"]),
+                sprint&&Down(motion["Bas"]));
             if(!p.alive || !accept) return;
             SelectLoadout(Read("Molette"));
             if(rules.construction) {
-                if(motion["Mur"].WasPressedThisFrame()) Choose(0);
-                if(motion["Sol"].WasPressedThisFrame()) Choose(1);
-                if(motion["Rampe"].WasPressedThisFrame()) Choose(2);
+                if(Down(motion["Mur"])) Choose(0);
+                if(Down(motion["Sol"])) Choose(1);
+                if(Down(motion["Rampe"])) Choose(2);
             }
             if(choice>=0) {
                 nearby=null;
-                if(work["Sortir"].WasPressedThisFrame()) { Choose(-1);return; }
-                if(work["Pivoter"].WasPressedThisFrame()) builds.Rotate();
+                if(Down(work["Sortir"])) { Choose(-1);return; }
+                if(Down(work["Pivoter"])) builds.Rotate();
                 builds.Preview(choice,lens,p.transform,bag.materials);
-                if(work["Poser"].WasPressedThisFrame() && builds.Place(ref bag.materials))
+                if(Down(work["Poser"]) && builds.Place(ref bag.materials))
                     fx.Play(Cue.Build,builds.Position);
                 return;
             }
             FindNearby(p);
-            if(nearby && combat["Prendre"].WasPressedThisFrame()) {CollectNearby();return;}
-            p.aiming=p.gun && combat["Viser"].IsPressed() && !p.sliding;
+            if(nearby && Down(combat["Prendre"])) {CollectNearby();return;}
+            p.aiming=p.gun && Holding(combat["Viser"]) && !p.sliding;
             UseLoadout();
         }
         void FindNearby(Pilot p)

@@ -17,7 +17,9 @@ Les effets sonores originaux sont synthétisés dans `Effects.cs`, `Grenades.cs`
 
 ## Typographie
 
-Le lettrage du logo est dessiné par le projet. L’interface demande **Bahnschrift** pour les grands titres et **Segoe UI** pour les textes. Elle peut utiliser **Arial** en repli. Ces polices sont chargées depuis Windows à l’exécution par `Font.CreateDynamicFontFromOSFont`. Les fichiers de polices restent ceux de l’installation Windows. Aucun fichier de police n’est intégré à la distribution de STORMDIVE.
+Le lettrage du logo est dessiné par le projet. Sous Windows, le jeu charge **Bahnschrift** et **Segoe UI** ou **Arial** depuis le système.
+
+Sous Linux et Android, les textes et les champs de saisie utilisent **DejaVu Sans** et **DejaVu Sans Bold** embarquées dans le jeu. Les fichiers proviennent du paquet Debian `fonts-dejavu-core`. La [licence et les mentions de copyright](Assets/Sillage/Resources/Fonts/DejaVu-LICENSE.txt) sont incluses dans les ressources du jeu et accompagnent également l’exécutable Linux.
 
 ## Logiciels et dépendances
 

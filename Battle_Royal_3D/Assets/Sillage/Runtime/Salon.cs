@@ -8,7 +8,7 @@ namespace Sillage
         static readonly Color Hairline=new(.77f,.87f,.95f,.21f);
 
         static bool Over(Rect rect)=>rect.Contains(Event.current.mousePosition);
-        bool Click(Rect rect)=>!automation && GUI.Button(rect,GUIContent.none,GUIStyle.none);
+        bool Click(Rect rect)=>!automation && (Mobile?TouchClick(rect):GUI.Button(rect,GUIContent.none,GUIStyle.none));
 
         bool Tab(string title,float x,float y,float w,bool active=false,float h=56)
         {
@@ -28,6 +28,8 @@ namespace Sillage
         {
             bool home=mode==ScreenMode.Home, locker=mode==ScreenMode.Locker;
             Box(0,-400,width*(home?.68f:.75f),1520,Color.white,fade);
+            var basis=GUI.matrix;
+            GUI.matrix=basis*Matrix4x4.Translate(Vector3.down*verticalMargin);
             Box(0,0,width,66,Night);
             Box(0,66,width,1,Hairline);
             Box(36,9,48,48,Color.white,dive);
@@ -45,26 +47,32 @@ namespace Sillage
                 Application.Quit();
                 #endif
             }
+            GUI.matrix=basis;
             if(home) Lobby();
             else if(locker) Wardrobe();
             else ArsenalPanel();
             var e=Event.current;
-            if(!automation && e.type==EventType.MouseDown && e.button==0 &&
+            if(Mobile && menuHeld && Event.current.type==EventType.Repaint &&
+               new Rect(500,72,width-500,562).Contains(GUIUtility.ScreenToGUIPoint(menuStart)))
+                turn-=menuDelta.x*.53f;
+            if(!Mobile && !automation && e.type==EventType.MouseDown && e.button==0 &&
                 new Rect(500,72,width-500,562).Contains(e.mousePosition)) dragging=true;
             if(e.type==EventType.MouseUp || e.rawType==EventType.MouseUp) dragging=false;
             if(dragging && e.type==EventType.MouseDrag) { turn-=e.delta.x*.53f; e.Use(); }
+            GUI.matrix=basis*Matrix4x4.Translate(Vector3.up*verticalMargin);
             Box(0,653,width,67,Night);
             Box(0,653,width,1,Hairline);
             if(home) {
                 Label("VERSION   2.0",53,674,130,15,Dim);
                 Box(187,675,1,23,Hairline);
-                Label(qwerty?"QWERTY":"AZERTY",211,674,112,15,Dim);
-                if(measurement!=null) Label(measurement,330,674,380,15,Ice);
-                if(Tab("B    •    "+gestures[emote].ToUpperInvariant(),width-548,657,230)) mannequin.Gesture(emote);
+                Label(Mobile?"TACTILE":qwerty?"QWERTY":"AZERTY",211,674,112,15,Dim);
+                if(measurement!=null) Label(measurement,330,674,width-885,15,Ice);
+                if(Tab((Mobile?"":"B    •    ")+gestures[emote].ToUpperInvariant(),width-548,657,230)) mannequin.Gesture(emote);
             } else if(Tab("‹    RETOUR AU SALON",31,657,229)) EnterSalon(ScreenMode.Home);
             Box(width-306,675,1,23,Hairline);
             Label("Glisser pour faire pivoter",width-282,673,205,15,Dim);
             if(Tab("0°",width-86,657,67)) turn=0;
+            GUI.matrix=basis;
         }
 
         bool ModeChoice(float x,float y,bool lan)
@@ -108,8 +116,8 @@ namespace Sillage
             if(ModeChoice(x,323,false)) {StartRound();return;}
             if(ModeChoice(x,405,true)) {OpenLan();return;}
 
-            Label("ÉQUIPEMENT",x,517,152,14,Dim);
-            Box(x+118,528,296,1,Hairline);
+            Label("ÉQUIPEMENT",x,517,148,14,Dim);
+            Box(x+152,528,262,1,Hairline);
             for(int i=0;i<3;i++) {
                 int id=Equipped(i);
                 float left=x+140*i;
@@ -203,7 +211,7 @@ namespace Sillage
                 if(Click(rect)) {SetMode(ScreenMode.Play);PlayGesture(i);}
             }
             if(Tab("FERMER",cx-70,320,140)) SetMode(ScreenMode.Play);
-            Center("B    •    "+gestures[emote]+"      /      G    •    Retour",cx-290,601,580,17,Paper);
+            Center(Mobile?"Touchez une emote pour la jouer":"B    •    "+gestures[emote]+"      /      G    •    Retour",cx-290,601,580,17,Paper);
         }
     }
 }

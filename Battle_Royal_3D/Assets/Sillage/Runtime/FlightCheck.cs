@@ -58,6 +58,10 @@ namespace Sillage
         {
             game=GetComponent<SillageGame>();
             game.automation=true;
+            bool uiOnly=!interactive && System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-sd-ui-only")>=0;
+            game.uiCheckOnly=uiOnly;
+            if(uiOnly)
+                foreach(var camera in Camera.allCameras) camera.enabled=false;
             game.measurement=null;
             volume=AudioListener.volume;
             speed=game.speed;
@@ -70,14 +74,17 @@ namespace Sillage
                     small?FullScreenMode.Windowed:FullScreenMode.FullScreenWindow);
                 yield return new WaitForSecondsRealtime(.8f);
             }
+            // Attendre que le système applique le plein écran avant de nommer les captures.
+            yield return new WaitForSecondsRealtime(1.2f);
             string root=Path.GetFullPath(Path.Combine(Application.dataPath,"../../../.."));
             if(!Directory.Exists(Path.Combine(root,"Assets/Sillage"))) root=Application.persistentDataPath;
             folder=Path.Combine(root,"Checks","V2-"+Screen.width);
             Directory.CreateDirectory(folder);
             Debug.Log($"ESSAI {SystemInfo.graphicsDeviceName}, {SystemInfo.processorType}, {Screen.width} x {Screen.height}");
             Debug.Log("CAPTURES "+folder);
-            yield return new WaitForSecondsRealtime(1.2f);
             yield return Shot("Menu");
+            game.SetMode(ScreenMode.Network);
+            yield return Shot("Reseau");
             showingDemo=true;
             game.CheckRoomView(true);
             yield return Shot("Salon");
@@ -135,6 +142,7 @@ namespace Sillage
             p.Select(0);
             game.OpenBag();
             yield return Shot("Inventaire");
+            if(uiOnly) { Finish(); yield break; }
             game.SetMode(ScreenMode.Gestures);
             yield return Shot("Roue");
             game.SetMode(ScreenMode.Play);

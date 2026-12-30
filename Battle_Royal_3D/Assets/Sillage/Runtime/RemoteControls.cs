@@ -25,12 +25,12 @@ namespace Sillage
         void HandleGrenade()
         {
             var trigger=combat["Feu"];
-            if(combat["Viser"].IsPressed() || !human.Ground){CancelThrow();return;}
-            if(trigger.WasPressedThisFrame())preparingThrow=true;
+            if(Holding(combat["Viser"]) || !human.Ground){CancelThrow();return;}
+            if(Down(trigger))preparingThrow=true;
             if(!preparingThrow)return;
             var ray=lens.ViewportPointToRay(new Vector2(.5f,.5f));
             AimGrenade(true,ray);
-            if(trigger.WasReleasedThisFrame() || !trigger.IsPressed()){
+            if(trigger.WasReleasedThisFrame() || !Holding(trigger)){
                 CancelThrow();
                 if(Replica)Send(Order.Throw);
                 else if(!Throw(human,ray))Notify("LANCER IMPOSSIBLE");
@@ -43,13 +43,13 @@ namespace Sillage
             float x=0,z=0;
             int bits=0;
             if(mode==ScreenMode.Play && !automation){
-                float Read(string id)=>motion[id].ReadValue<float>();
-                x=Read("Droite")-Read("Gauche");z=Read("Avant")-Read("Arriere");
-                if(motion["Sprint"].IsPressed())bits|=Running;
-                if(motion["Bas"].IsPressed())bits|=Low;
+                Vector2 axes=MoveAxes();
+                x=axes.x;z=axes.y;
+                if(Holding(motion["Sprint"]))bits|=Running;
+                if(Holding(motion["Bas"]))bits|=Low;
                 if(choice<0 && Time.unscaledTime>=ignoreInput){
-                    if(combat["Viser"].IsPressed())bits|=Aim;
-                    if(combat["Feu"].IsPressed() && !Items.Grenade(p.bag.Hand))bits|=Held;
+                    if(Holding(combat["Viser"]))bits|=Aim;
+                    if(Holding(combat["Feu"]) && !Items.Grenade(p.bag.Hand))bits|=Held;
                 }
             }
             server.Send(Wire.Frame(Message.Input,w=>{
@@ -80,33 +80,33 @@ namespace Sillage
             if(mode!=ScreenMode.Play)return;
             var p=human;
             if(Time.unscaledTime<ignoreInput)return;
-            Vector2 look=motion["Vue"].ReadValue<Vector2>()*sensitivity*(p.aiming?.56f:1);
+            Vector2 look=ViewDelta()*(p.aiming?.56f:1);
             yaw+=look.x;
             p.pitch=Mathf.Clamp(p.pitch-look.y,-68,81);
             p.transform.rotation=Quaternion.Euler(0,yaw,0);
-            if(motion["Saut"].WasPressedThisFrame())Send(Order.Jump);
+            if(Down(motion["Saut"]))Send(Order.Jump);
             if(p.Air) {if(choice>=0)Choose(-1);nearby=null;return;}
-            if(motion["Bas"].WasPressedThisFrame())Send(Order.Slide);
+            if(Down(motion["Bas"]))Send(Order.Slide);
             SelectLoadout(motion["Molette"].ReadValue<float>());
             if(rules.construction) {
-                if(motion["Mur"].WasPressedThisFrame())Choose(0);
-                if(motion["Sol"].WasPressedThisFrame())Choose(1);
-                if(motion["Rampe"].WasPressedThisFrame())Choose(2);
+                if(Down(motion["Mur"]))Choose(0);
+                if(Down(motion["Sol"]))Choose(1);
+                if(Down(motion["Rampe"]))Choose(2);
             }
             if(choice>=0) {
                 nearby=null;
-                if(work["Sortir"].WasPressedThisFrame()){Choose(-1);return;}
-                if(work["Pivoter"].WasPressedThisFrame())builds.Rotate();
+                if(Down(work["Sortir"])){Choose(-1);return;}
+                if(Down(work["Pivoter"]))builds.Rotate();
                 builds.Preview(choice,lens,p.transform,p.bag.materials);
-                if(work["Poser"].WasPressedThisFrame())Send(Order.Build,choice,builds.RotationSteps);
+                if(Down(work["Poser"]))Send(Order.Build,choice,builds.RotationSteps);
                 return;
             }
             FindNearby(p);
-            if(nearby && combat["Prendre"].WasPressedThisFrame()){CollectNearby();return;}
+            if(nearby && Down(combat["Prendre"])){CollectNearby();return;}
             if(Items.Grenade(p.bag.Hand)) {HandleGrenade();return;}
             if(preparingThrow)CancelThrow();
-            if(combat["Recharger"].WasPressedThisFrame() && p.gun)Send(Order.Use);
-            if(combat["Feu"].WasPressedThisFrame())Send(Order.Fire);
+            if(Down(combat["Recharger"]) && p.gun)Send(Order.Use);
+            if(Down(combat["Feu"]))Send(Order.Fire);
         }
         // Recreate the shoulder view from the authoritative body, never accept a
         // client-provided muzzle position, hit, item quantity or elapsed time.

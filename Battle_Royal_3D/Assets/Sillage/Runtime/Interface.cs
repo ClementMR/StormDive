@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Sillage
 {
-    // Toutes les coordonnées sont exprimées dans un espace logique de 1280 × 720.
+    // Hauteur de référence de 720 unités, largeur adaptée à chaque panneau.
     public sealed partial class SillageGame
     {
         static readonly Color Ink=new Color32(11,25,41,231), Gold=new Color32(255,179,44,255),
@@ -16,7 +16,21 @@ namespace Sillage
         float warnUntil,confirmUntil;
         Vector3 threat;
         bool critical;
-        float width,cx;
+        float width,cx,uiScale,verticalMargin;
+        internal bool uiCheckOnly;
+
+        static void SetDisplayMode(bool fullscreen)
+        {
+            var desktop=Screen.currentResolution;
+            if(fullscreen) {
+                Screen.SetResolution(desktop.width,desktop.height,FullScreenMode.FullScreenWindow);
+                return;
+            }
+            // Réserver la place des bordures, du titre de fenêtre et du tableau de bord.
+            int w=Mathf.Clamp(desktop.width-40,320,960);
+            int h=Mathf.Clamp(desktop.height-96,240,600);
+            Screen.SetResolution(w,Mathf.Min(h,Mathf.RoundToInt(w*.75f)),FullScreenMode.Windowed);
+        }
         public float hudScale=1f;
         Rect hoverArea;
         float hoverStarted;
@@ -27,8 +41,13 @@ namespace Sillage
 
         void BuildMap()
         {
+#if UNITY_STANDALONE_LINUX || UNITY_ANDROID
+            font=Resources.Load<Font>("Fonts/DejaVuSans");
+            display=Resources.Load<Font>("Fonts/DejaVuSans-Bold");
+#else
             font=Keep(Font.CreateDynamicFontFromOSFont(new[]{"Segoe UI","Arial"},18));
             display=Keep(Font.CreateDynamicFontFromOSFont(new[]{"Bahnschrift","Segoe UI","Arial"},32));
+#endif
             brand=Resources.Load<Texture2D>("DiveType");
             dive=Resources.Load<Texture2D>("DiveV");
             map=Keep(new Texture2D(384,384,TextureFormat.RGBA32,false));
@@ -89,16 +108,33 @@ namespace Sillage
             GUI.DrawTexture(new Rect(x,y,w,h),texture?texture:Texture2D.whiteTexture);
             GUI.color=Color.white;
         }
+        void SetTypeface(int size,FontStyle weight)
+        {
+#if UNITY_STANDALONE_LINUX || UNITY_ANDROID
+            // Les deux graisses sont incluses. Ne jamais demander une variante au système.
+            style.font=weight==FontStyle.Normal?font:display;
+            style.fontStyle=FontStyle.Normal;
+#else
+            style.font=size>=20?display:font;
+            style.fontStyle=weight;
+#endif
+            style.fontSize=ReadableSize(size);
+        }
+        int ReadableSize(int size)
+        {
+            if(Mobile) return size>=24?size:Mathf.Min(24,Mathf.RoundToInt(size*1.17f));
+            if(size>24 || uiScale>=1) return size;
+            return Mathf.Min(Mathf.RoundToInt(size*1.25f),Mathf.Max(size,Mathf.CeilToInt(14/uiScale)));
+        }
         void Label(string str,float x,float y,float w,int size,Color color,TextAnchor anchor=TextAnchor.MiddleLeft,
             FontStyle weight=FontStyle.Bold,float h=0)
         {
-            style.font=size>=20?display:font;
-            style.fontSize=size;
-            style.fontStyle=weight;style.alignment=anchor;style.normal.textColor=color;
+            SetTypeface(size,weight);
+            style.alignment=anchor;style.normal.textColor=color;
             caption.text=str;
-            if(str!=null && str.Length*size*.85f>w) {
+            if(str!=null && str.Length*style.fontSize>w) {
                 float extent=style.CalcSize(caption).x;
-                if(extent>w) style.fontSize=Mathf.Max(11,Mathf.FloorToInt(size*(w-1)/extent));
+                if(extent>w) style.fontSize=Mathf.Max(11,Mathf.FloorToInt(style.fontSize*(w-1)/extent));
             }
             GUI.Label(new Rect(x,y,w,h==0?size*1.52f:h),caption,style);
         }
@@ -146,14 +182,20 @@ namespace Sillage
             if(!lens || !map) return;
             if(automation && (Event.current.isMouse||Event.current.isKey)) return;
             style??=new GUIStyle {font=font,richText=false,clipping=TextClipping.Clip};
-            float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
-            width=Screen.width/scale;cx=width/2;
-            GUI.matrix=Matrix4x4.TRS(new Vector3(0,(Screen.height-scale*720)/2,0),Quaternion.identity,Vector3.one*scale);
+            if(Screen.width<=0 || Screen.height<=0) return;
+            if(uiCheckOnly) Box(0,0,Screen.width,Screen.height,new Color32(35,59,76,255));
+            GUI.matrix=Matrix4x4.TRS(HudLayout(),Quaternion.identity,Vector3.one*uiScale);
             if(mode==ScreenMode.Home || mode==ScreenMode.Locker || mode==ScreenMode.Arsenal) { Salon();return; }
             if(mode==ScreenMode.Network) { NetworkPanel();return; }
             if(mode==ScreenMode.Result) { DeathPanel();return; }
             if(mode==ScreenMode.Spectate) { SpectatePanel();return; }
-            if(mode==ScreenMode.Play) { if(Event.current.type==EventType.Repaint) Hud();return; }
+            if(mode==ScreenMode.Play) {
+                if(Event.current.type==EventType.Repaint) {
+                    Hud();
+                    if(Mobile) TouchLayout(true,default);
+                }
+                return;
+            }
             Box(0,-400,width,1520,new Color(.024f,.062f,.112f,.65f));
             switch(mode)
             {
@@ -180,6 +222,12 @@ namespace Sillage
                 if(Online) LeaveRoom(); else Home();
             }
             Box(cx-461,499,922,122,Ink);
+            if(Mobile) {
+                Center("Pouce gauche pour bouger et sprinter   •   Glissez à droite pour regarder",cx-439,517,878,18,Paper);
+                Center("Glissez sur le bouton de tir pour ajuster la visée en tirant",cx-439,550,878,18,Paper);
+                Center("Touchez la mini-carte pour l’agrandir ou une case pour vous équiper",cx-439,582,878,18,Ice);
+                return;
+            }
             Center(Keys(),cx-439,517,878,16,Paper);
             Center("R   Recharger    •    E   Interagir    •    1 – 5   Équipement    •    F   Piolet    •    M   Carte",cx-439,550,878,16,Paper);
             Center("Tab   Inventaire    •    B   Emote    •    G   Roue des emotes    •    Espace en vol   Planeur",cx-439,582,878,16,Ice);
@@ -193,7 +241,8 @@ namespace Sillage
             Box(x-36,53,728,614,Night);
             Box(x-36,53,728,3,Ice);
             Label("RÉGLAGES",x,75,380,40,Paper);
-            Label("ÉCHAP    Retour",x+376,92,280,15,Dim,TextAnchor.MiddleRight);
+            if(!Mobile && Button(Screen.fullScreen?"F11   Fenêtré":"F11   Plein écran",x+375,81,281,false,46))
+                SetDisplayMode(!Screen.fullScreen);
             Box(x,147,656,1,Hairline);
 
             void Slider(string title,float y,ref float value,float min,float max,string formatted)
@@ -205,24 +254,32 @@ namespace Sillage
                 Box(rect.x,y+11,point-rect.x,5,Ice);
                 Box(point-5,y+4,10,19,Over(rect)?Gold:Paper);
                 GUI.color=Color.clear;
-                value=GUI.HorizontalSlider(rect,value,min,max);
+                if(!Mobile) value=GUI.HorizontalSlider(rect,value,min,max);
+                else if(menuHeld || tap) {
+                    var target=new Rect(rect.x,y-12,rect.width,52);
+                    if(target.Contains(GUIUtility.ScreenToGUIPoint(menuStart)))
+                        value=Mathf.Lerp(min,max,(GUIUtility.ScreenToGUIPoint(menuPoint).x-rect.x)/rect.width);
+                }
                 GUI.color=Color.white;
                 Label(formatted,x+561,y,94,17,Gold,TextAnchor.MiddleRight);
             }
             Slider("Volume général",173,ref volume,0,1,Mathf.RoundToInt(volume*100)+" %");
             if(!automation) AudioListener.volume=volume;
-            Slider("Sensibilité de la souris",229,ref sensitivity,.025f,.38f,sensitivity.ToString("0.000"));
-            Slider("Taille de l’interface en jeu",285,ref hudScale,.85f,1.2f,Mathf.RoundToInt(hudScale*100)+" %");
+            Slider(Mobile?"Sensibilité tactile":"Sensibilité de la souris",229,ref sensitivity,.025f,.38f,sensitivity.ToString("0.000"));
+            if(!Mobile) Slider("Interface en jeu",285,ref hudScale,.85f,1.2f,Mathf.RoundToInt(hudScale*100)+" %");
+            else Label("Glissez pour ajuster la vue. Touchez Viser pour zoomer.",x,285,656,16,Ice);
             Box(x,332,656,1,Hairline);
-            Label("Clavier",x,365,221,17,Paper);
-            if(Button(qwerty?"QWERTY":"AZERTY",x+230,354,426)) qwerty=!qwerty;
-            Label("Qualité graphique",x,426,221,17,Paper);
-            if(Button(graphics>0?"Élevée":"Économique",x+230,415,426)) graphics=1-graphics;
+            Label(Mobile?"Commandes tactiles":"Clavier",x,365,221,17,Paper);
+            if(Mobile) Label("Joystick à gauche   •   Tir à droite",x+230,365,426,17,Ice);
+            else if(Button(qwerty?"QWERTY":"AZERTY",x+230,354,426)) qwerty=!qwerty;
+            Label(Mobile?"Fréquence cible":"Qualité graphique",x,426,221,17,Paper);
+            string preset=Mobile?(graphics>0?"60 images/s":"30 images/s"):(graphics>0?"Élevée":"Économique");
+            if(Button(preset,x+230,415,426)) graphics=1-graphics;
             Label("Mouvements réduits",x,487,221,17,Paper);
             if(Button(reducedMotion?"Activés":"Désactivés",x+230,476,426)) reducedMotion=!reducedMotion;
-            Label((qwerty?"WASD   •   Q":"ZQSD   •   A")+" X C    •    Sélection de 1 à 5 sans Maj",x,544,656,15,Dim);
+            if(!Mobile) Label((qwerty?"WASD   •   Q":"ZQSD   •   A")+" X C    •    Sélection de 1 à 5 sans Maj",x,544,656,15,Dim);
             if(Button("Enregistrer",x+339,589,317,true,50)) {ApplySettings();SetMode(back);}
-            if(Application.isEditor || back!=ScreenMode.Home || Online) return;
+            if(Mobile || Application.isEditor || back!=ScreenMode.Home || Online) return;
             bool small=Button("Test 720p",x,589,153,false,50);
             if(small || Button("Test 1080p",x+164,589,153,false,50)) {
                 ApplySettings();
@@ -258,7 +315,7 @@ namespace Sillage
             Key(2,"Prochain refuge",Paper,legendRing);
             Key(3,"Courant ascendant",Ice);
             if(human.onboard) Key(4,"Trajet de la plateforme",Gold);
-            if(Button("Fermer    /    M",info,586,275)) SetMode(ScreenMode.Play);
+            if(Button(Mobile?"Fermer":"Fermer    /    M",info,586,275)) SetMode(ScreenMode.Play);
         }
 
         void DrawMap(float x,float y,float w,bool big)
@@ -305,8 +362,10 @@ namespace Sillage
         // projetées dans le monde gardent un alignement exact avec la caméra.
         void Anchor(Matrix4x4 basis,float x,float y)
         {
+            if(Mobile) {GUI.matrix=basis;return;}
             float k=Mathf.Clamp(hudScale,.85f,1.2f);
-            GUI.matrix=basis*Matrix4x4.TRS(new Vector3(x*(1-k),y*(1-k),0),Quaternion.identity,Vector3.one*k);
+            float shift=y==0?-verticalMargin:verticalMargin;
+            GUI.matrix=basis*Matrix4x4.TRS(new Vector3(x*(1-k),y*(1-k)+shift,0),Quaternion.identity,Vector3.one*k);
         }
 
         void Compass()
@@ -357,15 +416,19 @@ namespace Sillage
             if(rules.construction) {
                 Box(x,573,286,35,Ink);
                 Label(human.bag.materials+" BOIS",x+12,579,75,15,Gold);
-                Label((qwerty?"Q":"A")+"   Mur     X   Sol     C   Rampe",x+90,579,185,14,Paper);
+                Label(Mobile?"10 par pièce":(qwerty?"Q":"A")+"   Mur     X   Sol     C   Rampe",x+90,579,185,14,Paper);
             }
         }
 
         void QuickSlots()
         {
             var bag=human.bag;
-            float left=width-463;
-            if(human.gun) {
+            float left=Mobile?cx-222:width-463;
+            if(Mobile && human.gun) {
+                Box(left+452,618,140,76,Ink);
+                Center("MUNITIONS",left+452,624,140,15,Dim);
+                Center(human.rounds+" / "+bag.ammo,left+452,649,140,22,human.rounds==0?Red:Gold);
+            } else if(human.gun) {
                 Box(width-188,567,162,43,Ink);
                 Label(human.rounds.ToString(),width-177,566,58,27,human.rounds==0?Red:Paper,TextAnchor.MiddleRight);
                 Box(width-108,576,1,25,Hairline);
@@ -375,8 +438,10 @@ namespace Sillage
                     Center(bag.ammo>0?"R   RECHARGER":"À SEC",width-188,535,162,15,Gold);
                 }
             }
-            Box(left,578,267,32,Ink);
-            Center("TAB   Sac     •     B   Emote     •     G   Roue",left+4,583,259,14,Paper);
+            if(!Mobile) {
+                Box(left,578,267,32,Ink);
+                Center("TAB   Sac     •     B   Emote     •     G   Roue",left+4,583,259,14,Paper);
+            }
             for(int n=0;n<6;n++) {
                 float x=left+n*74;
                 int item=n==0?Items.Tool:bag.slots[n-1].item;
@@ -386,7 +451,7 @@ namespace Sillage
                 Box(x,618,67,76,selected?Gold:Ink);
                 if(selected) Box(x,612,67,3,Gold);
                 else if(item!=Items.Empty) Box(x,618,67,3,accent);
-                Label(SlotKeys[n],x+6,623,18,14,content);
+                if(!Mobile) Label(SlotKeys[n],x+6,623,18,14,content);
                 if(item==Items.Empty) {
                     Box(x+27,660,13,2,Hairline);
                     continue;
@@ -431,10 +496,10 @@ namespace Sillage
             float edge=width-191;
             DrawMap(edge,25,163,false);
             Box(edge-3,188,169,57,Ink);
-            Label(zone.moving?"BRUME":"REFUGE",edge+8,194,81,15,zone.moving?Mist:Paper);
+            Label(zone.moving?"BRUME":"REFUGE",edge+8,194,75,15,zone.moving?Mist:Paper);
             Label(Timer(zone.remaining),edge+84,191,70,19,Paper,TextAnchor.MiddleRight);
-            Label("PHASE  "+Mathf.Min(zone.phase+1,rules.phases.Length),edge+8,220,76,12,Dim);
-            Label("M  CARTE",edge+78,220,76,12,Ice,TextAnchor.MiddleRight);
+            Label("PHASE "+Mathf.Min(zone.phase+1,rules.phases.Length),edge+8,220,70,12,Dim);
+            Label(Mobile?"CARTE":"M CARTE",edge+85,220,69,12,Ice,TextAnchor.MiddleRight);
             Anchor(basis,cx,0);
             Compass();
             if(!p.Air) {
@@ -452,11 +517,11 @@ namespace Sillage
                 string hint=p.onboard?"ESPACE    /    SAUTER     "+Mathf.CeilToInt(FlightTime-elapsed)+" s":
                     p.diving?"ESPACE    /    OUVRIR LE PLANEUR":
                     p.CanFold?"ESPACE    /    REPLIER LE PLANEUR":wings[glider].ToUpperInvariant()+"    /    PLANEUR OUVERT";
-                Center(hint,cx-237,570,474,19,Gold);
-                Center((qwerty?"WASD":"ZQSD")+"    DIRIGER      •      M    CARTE      •      ÉCHAP    OPTIONS",cx-237,602,474,14,Paper);
+                Center(Mobile?hint.Replace("ESPACE    /    ",""):hint,cx-237,570,474,19,Gold);
+                Center(Mobile?"Glissez à droite pour regarder autour de vous":(qwerty?"WASD":"ZQSD")+"    DIRIGER      •      M    CARTE      •      ÉCHAP    OPTIONS",cx-237,602,474,14,Paper);
                 for(int i=0;i<3;i++) {
                     var screen=lens.WorldToViewportPoint(Island.Landmarks[i]+Vector3.up*15);
-                    float left=screen.x*width-86,top=(1-screen.y)*720;
+                    float left=screen.x*width-86,top=(1-screen.y)*Screen.height/uiScale-verticalMargin;
                     if(screen.z<0||left<0||left+172>edge||top<72||top>510) continue;
                     if(Mathf.Abs(left+86-cx)<230 && top>290) top=286;
                     Box(left,top,172,26,Ink);Center(Island.Names[i],left,top+1,172,15,Paper);
@@ -481,7 +546,7 @@ namespace Sillage
             }
             if(p.visual.Performing) {
                 Box(cx-145,477,290,38,Ink);
-                Center("B    •    Interrompre l’emote",cx-145,483,290,16,Paper);
+                Center(Mobile?"Bougez pour interrompre":"B    •    Interrompre l’emote",cx-145,483,290,16,Paper);
             } else if(!preparingThrow) LootPrompt();
             if(p.action>0) {
                 Center(p.gun?"RECHARGEMENT":"UTILISATION",cx-126,492,252,16,Paper);
@@ -490,11 +555,12 @@ namespace Sillage
             if(choice>=0) {
                 Box(cx-211,500,422,68,Ink);
                 Center((choice==0?"MUR":choice==1?"SOL":"RAMPE")+"   /   "+(builds.Valid?"POSER    −10":builds.Reason),cx-210,507,420,17,builds.Valid?Ice:Red);
-                Center("R   Pivoter      •      Clic droit   Quitter",cx-210,537,420,15,Paper);
+                Center(Mobile?"Touchez une pièce pour en changer":"R   Pivoter      •      Clic droit   Quitter",cx-210,537,420,15,Paper);
             }
             if(Items.Grenade(bag.Hand) && choice<0 && !bag.tool) {
                 Box(cx-207,515,414,34,Ink);
-                Center(preparingThrow?"Relâcher pour lancer    •    Clic droit pour annuler":"Maintenir le clic gauche pour viser",cx-203,520,406,15,Gold);
+                Center(Mobile?(preparingThrow?"Relâchez pour lancer":"Maintenez Utiliser pour viser"):
+                    preparingThrow?"Relâcher pour lancer    •    Clic droit pour annuler":"Maintenir le clic gauche pour viser",cx-203,520,406,15,Gold);
             }
         }
     }

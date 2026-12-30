@@ -9,6 +9,9 @@
 /Battle_Royal_3D/[Bb]uild/
 /Battle_Royal_3D/[Bb]uilds/
 /Battle_Royal_3D/Checks/
+/Battle_Royal_3D/.utmp/
+/Battle_Royal_3D/Assets/Resources/PerformanceTestRunInfo.json*
+/Battle_Royal_3D/Assets/Resources/PerformanceTestRunSettings.json*
 /Battle_Royal_3D/Assets/AssetStoreTools*
 
 # Editor and workstation files

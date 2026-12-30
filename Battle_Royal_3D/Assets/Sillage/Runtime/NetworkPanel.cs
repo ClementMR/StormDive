@@ -24,14 +24,18 @@ namespace Sillage
             Label(caption,x,y,w,14,Dim);
             Color c=GUI.GetNameOfFocusedControl()==id?Ice:Hairline;
             Box(x,y+24,w,43,Slate);Box(x,y+65,w,2,c);
+            if(Mobile) return TouchField(caption,id,value,limit,new Rect(x,y+21,w,49));
             entry??=new GUIStyle(GUI.skin.textField){
-                font=font,fontSize=18,alignment=TextAnchor.MiddleLeft,
+                font=this.font,fontSize=18,fontStyle=FontStyle.Normal,alignment=TextAnchor.MiddleLeft,
                 padding=new RectOffset(10,6,3,3),richText=false
             };
+            entry.fontSize=ReadableSize(18);
             foreach(var state in new[]{entry.normal,entry.hover,entry.active,entry.focused}) {
                 state.textColor=Paper; state.background=null;
             }
             GUI.SetNextControlName(id);
+            GUI.skin.settings.cursorColor=Paper;
+            GUI.skin.settings.selectionColor=new Color(.14f,.48f,.6f,.85f);
             return GUI.TextField(new Rect(x,y+24,w,41),value,limit,entry);
         }
         int Adjust(string label,int value,int min,int max,float x,float y)
@@ -93,6 +97,9 @@ namespace Sillage
                 Label("SALONS À PROXIMITÉ",x,156,246,15,Ice);
                 if(Button("Actualiser",x+276,145,165,false,43)) StartDiscovery(false);
                 if(foundRooms.Count==0) Label("Aucun salon détecté. Essayez l’IP directe.",x,224,445,16,Dim);
+                if(Mobile && menuHeld && Event.current.type==EventType.Repaint &&
+                   new Rect(x,209,452,365).Contains(GUIUtility.ScreenToGUIPoint(menuStart)))
+                    scrollRooms.y=Mathf.Clamp(scrollRooms.y-menuDelta.y,0,Mathf.Max(0,foundRooms.Count*70-365));
                 scrollRooms=GUI.BeginScrollView(new Rect(x,209,452,365),scrollRooms,new Rect(0,0,420,foundRooms.Count*70));
                 int y=0;
                 foreach(var room in foundRooms) {
