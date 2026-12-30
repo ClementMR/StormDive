@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &9170816635085740162
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5381862736460202482}
+  - component: {fileID: 2974067987986058737}
+  m_Layer: 8
+  m_Name: Pilote
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5381862736460202482
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9170816635085740162}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2974067987986058737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9170816635085740162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1846261c670da244e9f0c77fb1963ba7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Sillage::Sillage.Pilot
+  body: {fileID: 0}
+  hp: 100
+  shield: 0
+  pitch: 0
+  fireAt: 0
+  vertical: 0
+  recoil: 0
+  land: 0
+  noiseUntil: 0
+  kills: 0
+  index: 0
+  onboard: 0
+  gliding: 0
+  diving: 0
+  crouch: 0
+  aiming: 0
+  action: 0
+  total: 0
+  visual: {fileID: 0}
+  game: {fileID: 0}
+  destination: {x: 0, y: 0, z: 0}
+  leaveAt: 0
+  lastAttacker: {fileID: 0}

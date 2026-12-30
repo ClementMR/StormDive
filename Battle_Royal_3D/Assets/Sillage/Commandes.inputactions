@@ -1,0 +1,368 @@
+{
+  "name": "Commandes",
+  "maps": [
+    {
+      "name": "Pilotage",
+      "id": "a8011a5b-b107-4ac7-8afd-d541f75ad2c4",
+      "actions": [
+        {
+          "name": "Avant",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "878d4903-00a7-4cf0-8f81-f20eea069ac7"
+        },
+        {
+          "name": "Gauche",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "6003aab3-3241-4cc1-8dc4-c05aaa2b94d1"
+        },
+        {
+          "name": "Arriere",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "ae44add2-4fbe-4b90-8193-255099a237ea"
+        },
+        {
+          "name": "Droite",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "f7eeb5b2-bdbe-4481-87e2-652e47906cb8"
+        },
+        {
+          "name": "Sprint",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "8eb12d75-09ea-4475-855f-50d350fdeffb"
+        },
+        {
+          "name": "Saut",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "63a265f1-6b20-45bc-8871-bce2f082e0f1"
+        },
+        {
+          "name": "Bas",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "073062eb-ede7-41dc-81d5-ba3d5fc5b827"
+        },
+        {
+          "name": "Vue",
+          "type": "Value",
+          "expectedControlType": "Vector2",
+          "id": "9be7688f-81bf-4913-8cb4-441c15de7ae6"
+        },
+        {
+          "name": "Molette",
+          "type": "Value",
+          "expectedControlType": "Axis",
+          "id": "68468024-0a78-4353-85e1-ea207bdd2c3e"
+        },
+        {
+          "name": "Case1",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "4355f845-3977-452a-8cbd-54b7b0ca2ff2"
+        },
+        {
+          "name": "Case2",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "bffdbbda-e8f9-44d5-847f-6d193b3a4cd6"
+        },
+        {
+          "name": "Case3",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "097dcef0-b9db-42a5-8d02-bff8e505d783"
+        },
+        {
+          "name": "Case4",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "17a3ee6e-162f-4c30-880a-da2dd8c70a01"
+        },
+        {
+          "name": "Case5",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "504786a4-fe8d-4b7e-8ff9-7a9ef1588349"
+        },
+        {
+          "name": "Outil",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "af9d9b48-24a7-4ccd-8991-ee31d1649b41"
+        },
+        {
+          "name": "Mur",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "840383f8-c6ea-469e-8457-e36351252ebb"
+        },
+        {
+          "name": "Sol",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "9aecca69-4e83-4f1c-869c-20bbe01ca1c5"
+        },
+        {
+          "name": "Rampe",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "3be0c7f8-958f-4581-88d1-2d8249ba474f"
+        }
+      ],
+      "bindings": [
+        {
+          "id": "d2359783-23ef-4b53-8fce-3d3b76e353fd",
+          "action": "Avant",
+          "path": "<Keyboard>/w"
+        },
+        {
+          "id": "abaca2b3-57c0-4726-81bb-a1e4b7b32c16",
+          "action": "Gauche",
+          "path": "<Keyboard>/a"
+        },
+        {
+          "id": "fee13d46-2176-4b09-8ad8-3b65f47023f2",
+          "action": "Arriere",
+          "path": "<Keyboard>/s"
+        },
+        {
+          "id": "0a18e048-d531-4fec-8887-dee88f3dd743",
+          "action": "Droite",
+          "path": "<Keyboard>/d"
+        },
+        {
+          "id": "4e3cb76d-9f2a-41a8-8d4e-667e193e3340",
+          "action": "Sprint",
+          "path": "<Keyboard>/leftShift"
+        },
+        {
+          "id": "8af61e7a-f2dc-4f39-88e2-c7fd36fef553",
+          "action": "Saut",
+          "path": "<Keyboard>/space"
+        },
+        {
+          "id": "91f9fe54-ed73-4e44-887f-d9d47ea33ef3",
+          "action": "Bas",
+          "path": "<Keyboard>/leftCtrl"
+        },
+        {
+          "id": "4bc67b62-cd3d-4520-8e37-0513a6eac0cb",
+          "action": "Vue",
+          "path": "<Mouse>/delta"
+        },
+        {
+          "id": "e850f01c-b9fe-4f98-8605-3ae09baf6b5d",
+          "action": "Molette",
+          "path": "<Mouse>/scroll/y"
+        },
+        {
+          "id": "939b3f23-49f7-41a6-8459-0026c574a04d",
+          "action": "Case1",
+          "path": "<Keyboard>/1"
+        },
+        {
+          "id": "bd027ff8-d818-4e34-8ae3-caa20c7ddf76",
+          "action": "Case2",
+          "path": "<Keyboard>/2"
+        },
+        {
+          "id": "efeb177f-48bc-4154-83b5-e7b41ba11860",
+          "action": "Case3",
+          "path": "<Keyboard>/3"
+        },
+        {
+          "id": "a67d5912-adb7-4c5b-86d8-a26b092a7d17",
+          "action": "Case4",
+          "path": "<Keyboard>/4"
+        },
+        {
+          "id": "7ea73b0e-6c74-4660-8901-a5cc6163500b",
+          "action": "Case5",
+          "path": "<Keyboard>/5"
+        },
+        {
+          "id": "32573c59-8982-49e9-8939-e251c98e12f5",
+          "action": "Outil",
+          "path": "<Keyboard>/f"
+        },
+        {
+          "id": "3b83fc45-2744-4890-8e06-7720f7caa420",
+          "action": "Mur",
+          "path": "<Keyboard>/q"
+        },
+        {
+          "id": "d192f9fa-98be-4664-8eb0-fc9675c0bc7e",
+          "action": "Sol",
+          "path": "<Keyboard>/x"
+        },
+        {
+          "id": "a7a888da-12f7-4346-843d-918a76e6d1af",
+          "action": "Rampe",
+          "path": "<Keyboard>/c"
+        }
+      ]
+    },
+    {
+      "name": "Combat",
+      "id": "b0f5697e-8bb6-44db-8594-c558c7e69365",
+      "actions": [
+        {
+          "name": "Feu",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "c9e62583-246c-4efc-8997-2eb8ff40f50a"
+        },
+        {
+          "name": "Viser",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "3895f843-2388-4a1a-8097-55a10bb1bea3"
+        },
+        {
+          "name": "Recharger",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "1d8c5484-45ab-4aa5-830e-49400619969f"
+        },
+        {
+          "name": "Prendre",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "f1dfbd7b-cc3f-4b3c-8901-663b76528134"
+        }
+      ],
+      "bindings": [
+        {
+          "id": "900b9bd9-f52e-4e4a-8828-e842803ce8f1",
+          "action": "Feu",
+          "path": "<Mouse>/leftButton"
+        },
+        {
+          "id": "eabb0d60-3f4d-4284-814c-097923434ad8",
+          "action": "Viser",
+          "path": "<Mouse>/rightButton"
+        },
+        {
+          "id": "c4a4824b-b857-4a66-87a6-e5e11bc169b5",
+          "action": "Recharger",
+          "path": "<Keyboard>/r"
+        },
+        {
+          "id": "4102a0a9-ec74-4906-8a0d-ac3926c8ce64",
+          "action": "Prendre",
+          "path": "<Keyboard>/e"
+        }
+      ]
+    },
+    {
+      "name": "Atelier",
+      "id": "4f8ce1a4-fa87-42e8-806e-c7c1475d0cc8",
+      "actions": [
+        {
+          "name": "Poser",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "9d27a11c-161d-4124-8656-016e31e9c463"
+        },
+        {
+          "name": "Sortir",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "4f03ac92-e1d2-4352-883d-8ecf3d0deeea"
+        },
+        {
+          "name": "Pivoter",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "be2fbc3a-69c3-494b-8468-580add740d84"
+        }
+      ],
+      "bindings": [
+        {
+          "id": "1308e804-666b-4bdd-8d7e-4602c0ed296e",
+          "action": "Poser",
+          "path": "<Mouse>/leftButton"
+        },
+        {
+          "id": "b624f955-0e8e-4647-878c-cc0f4d64f52a",
+          "action": "Sortir",
+          "path": "<Mouse>/rightButton"
+        },
+        {
+          "id": "8bdd4803-b533-47f6-811e-f84f216b46cc",
+          "action": "Pivoter",
+          "path": "<Keyboard>/r"
+        }
+      ]
+    },
+    {
+      "name": "Menu",
+      "id": "fffee81a-bc92-484e-8b3d-30a3bd1d08e9",
+      "actions": [
+        {
+          "name": "Pause",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "ece86eb2-a516-4ddd-8cdc-2b45f85190ad"
+        },
+        {
+          "name": "Carte",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "c0a18fb4-3f4d-4441-8d4d-bcfae6cf30bb"
+        },
+        {
+          "name": "Sac",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "20b7f105-2013-4f20-ae2b-79a8bf3ef02f"
+        },
+        {
+          "name": "Emote",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "4074683e-632e-4870-acee-17f6b49a0109"
+        },
+        {
+          "name": "Expressions",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "18852e26-792f-4835-869a-2df6dfb61af4"
+        }
+      ],
+      "bindings": [
+        {
+          "id": "677472b2-c7f4-4257-873a-8d4f04fdeded",
+          "action": "Pause",
+          "path": "<Keyboard>/escape"
+        },
+        {
+          "id": "4c912001-ff3f-4dd5-8982-c123b65d30d6",
+          "action": "Carte",
+          "path": "<Keyboard>/m"
+        },
+        {
+          "id": "bb39b9b7-3e2c-4a81-ac57-9a686dc10fa4",
+          "action": "Sac",
+          "path": "<Keyboard>/tab"
+        },
+        {
+          "id": "ebff9c6d-211d-41c1-8f36-125f0c45b29e",
+          "action": "Emote",
+          "path": "<Keyboard>/b"
+        },
+        {
+          "id": "82cdf3f8-6c8f-4059-86e2-39803bab0cf2",
+          "action": "Expressions",
+          "path": "<Keyboard>/g"
+        }
+      ]
+    }
+  ],
+  "controlSchemes": []
+}

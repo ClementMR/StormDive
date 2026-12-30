@@ -1,0 +1,8 @@
+{
+  "name": "Sillage",
+  "rootNamespace": "Sillage",
+  "references": [
+    "Unity.InputSystem",
+    "Unity.AI.Navigation"
+  ]
+}

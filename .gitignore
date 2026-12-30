@@ -1,0 +1,43 @@
+# Unity generates these folders locally.
+/Battle_Royal_3D/[Ll]ibrary/
+/Battle_Royal_3D/[Tt]emp/
+/Battle_Royal_3D/[Oo]bj/
+/Battle_Royal_3D/[Ll]ogs/
+/Battle_Royal_3D/[Uu]ser[Ss]ettings/
+/Battle_Royal_3D/[Mm]emoryCaptures/
+/Battle_Royal_3D/[Rr]ecordings/
+/Battle_Royal_3D/[Bb]uild/
+/Battle_Royal_3D/[Bb]uilds/
+/Battle_Royal_3D/Checks/
+/Battle_Royal_3D/Assets/AssetStoreTools*
+
+# Editor and workstation files
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.pidb
+*.booproj
+*.opendb
+*.VC.db
+*.log
+*.blend[0-9]*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local credentials and signing files
+.env
+.env.*
+!.env.example
+*.pfx
+*.key
+*.keystore
+*.jks
+*.pem
+*.p12
+*.ulf
