@@ -48,5 +48,14 @@ namespace Sillage.Tests
                 Object.DestroyImmediate(rules);
             }
         }
+
+        [Test]
+        public void JoystickAndroidVersLeHautAvance()
+        {
+            Assert.AreEqual(Vector2.up,SillageGame.TouchMovement(new Vector2(0,-1)));
+            Assert.AreEqual(Vector2.down,SillageGame.TouchMovement(new Vector2(0,1)));
+            Assert.AreEqual(new Vector2(.5f,.5f),SillageGame.TouchMovement(new Vector2(.5f,-.5f)));
+            Assert.AreEqual(Vector2.zero,SillageGame.TouchMovement(Vector2.zero));
+        }
     }
 }

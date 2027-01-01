@@ -18,7 +18,12 @@ namespace Sillage
         bool Down(InputAction action)=>action.WasPressedThisFrame() || (Mobile && touchDown.Contains(action.name));
         bool Holding(InputAction action)=>action.IsPressed() || (Mobile && touchHeld.Contains(action.name));
         Vector2 ViewDelta()=>Mobile ? swipe*sensitivity : motion["Vue"].ReadValue<Vector2>()*sensitivity;
-        Vector2 MoveAxes()=>Mobile ? stick : new Vector2(
+        internal static Vector2 TouchMovement(Vector2 offset)
+        {
+            // L'interface a son origine en haut à gauche. Le jeu avance vers +Z.
+            return new Vector2(offset.x,-offset.y);
+        }
+        Vector2 MoveAxes()=>Mobile ? TouchMovement(stick) : new Vector2(
             motion["Droite"].ReadValue<float>()-motion["Gauche"].ReadValue<float>(),
             motion["Avant"].ReadValue<float>()-motion["Arriere"].ReadValue<float>());
 
