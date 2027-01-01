@@ -166,6 +166,67 @@ namespace Sillage.Tests
         }
 
         [UnityTest]
+        public IEnumerator ManetteEnSituation()
+        {
+            var pad=InputSystem.AddDevice<Gamepad>();
+            var actions=InputSystem.ListEnabledActions().Single(a =>
+                a.actionMap?.name=="Menu" && a.name=="Carte").actionMap.asset;
+            actions.devices=new InputDevice[]{pad};
+            var oldMode=InputSystem.settings.updateMode;
+            var oldFocus=InputSystem.settings.backgroundBehavior;
+            #if UNITY_EDITOR
+            var oldRoute=InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode=
+                InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            #endif
+            InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+            InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+            IEnumerator Button(GamepadButton button)
+            {
+                InputSystem.Update();
+                InputState.Change(pad,new GamepadState().WithButton(button));
+                if(button==GamepadButton.South)
+                    Assert.IsTrue(actions["Pilotage/Saut"].WasPressedThisFrame(),"Liaison Saut de la manette virtuelle");
+                yield return null;
+                InputSystem.Update();
+                InputState.Change(pad,new GamepadState());
+                yield return null;
+            }
+            try {
+                game.automation=false;
+                game.speed=1;
+                Time.timeScale=1;
+                yield return new WaitForSecondsRealtime(.25f);
+                yield return Button(GamepadButton.South);
+                Assert.IsTrue(game.human.diving,"Sortie du transport");
+                yield return Button(GamepadButton.South);
+                Assert.IsTrue(game.human.gliding,"Ouverture du planeur");
+                yield return Button(GamepadButton.Select);
+                Assert.AreEqual(ScreenMode.Map,game.mode);
+                yield return Button(GamepadButton.East);
+                Assert.AreEqual(ScreenMode.Play,game.mode);
+                yield return Button(GamepadButton.Start);
+                Assert.AreEqual(ScreenMode.Pause,game.mode);
+                yield return Button(GamepadButton.East);
+                Assert.AreEqual(ScreenMode.Play,game.mode);
+                yield return new WaitForSecondsRealtime(.2f);
+                var heading=game.human.transform.eulerAngles.y;
+                InputSystem.Update();
+                InputState.Change(pad,new GamepadState{rightStick=Vector2.right});
+                yield return new WaitForSecondsRealtime(.2f);
+                Assert.Greater(Mathf.DeltaAngle(heading,game.human.transform.eulerAngles.y),1);
+            } finally {
+                game.automation=true;
+                InputSystem.settings.updateMode=oldMode;
+                InputSystem.settings.backgroundBehavior=oldFocus;
+                #if UNITY_EDITOR
+                InputSystem.settings.editorInputBehaviorInPlayMode=oldRoute;
+                #endif
+                InputSystem.RemoveDevice(pad);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator CommandesEnSituation()
         {
             // En mode batch les périphériques virtuels peuvent être désactivés.

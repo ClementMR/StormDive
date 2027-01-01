@@ -185,6 +185,7 @@ namespace Sillage
             if(Screen.width<=0 || Screen.height<=0) return;
             if(uiCheckOnly) Box(0,0,Screen.width,Screen.height,new Color32(35,59,76,255));
             GUI.matrix=Matrix4x4.TRS(HudLayout(),Quaternion.identity,Vector3.one*uiScale);
+            BeginPadMenu();
             if(mode==ScreenMode.Home || mode==ScreenMode.Locker || mode==ScreenMode.Arsenal) { Salon();return; }
             if(mode==ScreenMode.Network) { NetworkPanel();return; }
             if(mode==ScreenMode.Result) { DeathPanel();return; }
@@ -192,7 +193,7 @@ namespace Sillage
             if(mode==ScreenMode.Play) {
                 if(Event.current.type==EventType.Repaint) {
                     Hud();
-                    if(Mobile) TouchLayout(true,default);
+                    if(Mobile && !usingPad) TouchLayout(true,default);
                 }
                 return;
             }
@@ -222,6 +223,7 @@ namespace Sillage
                 if(Online) LeaveRoom(); else Home();
             }
             Box(cx-461,499,922,122,Ink);
+            if(usingPad) {ControllerHelp();return;}
             if(Mobile) {
                 Center("Pouce gauche pour bouger et sprinter   •   Glissez à droite pour regarder",cx-439,517,878,18,Paper);
                 Center("Glissez sur le bouton de tir pour ajuster la visée en tirant",cx-439,550,878,18,Paper);
@@ -261,23 +263,30 @@ namespace Sillage
                         value=Mathf.Lerp(min,max,(GUIUtility.ScreenToGUIPoint(menuPoint).x-rect.x)/rect.width);
                 }
                 GUI.color=Color.white;
+                PadClick(rect,slider:true);
+                if(usingPad && sliderSelected && adjustSlider!=0 && Event.current.type==EventType.Repaint) {
+                    value=Mathf.Clamp(value+adjustSlider*(max-min)/40,min,max);
+                    adjustSlider=0;
+                }
                 Label(formatted,x+561,y,94,17,Gold,TextAnchor.MiddleRight);
             }
             Slider("Volume général",173,ref volume,0,1,Mathf.RoundToInt(volume*100)+" %");
             if(!automation) AudioListener.volume=volume;
-            Slider(Mobile?"Sensibilité tactile":"Sensibilité de la souris",229,ref sensitivity,.025f,.38f,sensitivity.ToString("0.000"));
+            Slider(usingPad?"Sensibilité du stick":Mobile?"Sensibilité tactile":"Sensibilité de la souris",229,ref sensitivity,.025f,.38f,sensitivity.ToString("0.000"));
             if(!Mobile) Slider("Interface en jeu",285,ref hudScale,.85f,1.2f,Mathf.RoundToInt(hudScale*100)+" %");
-            else Label("Glissez pour ajuster la vue. Touchez Viser pour zoomer.",x,285,656,16,Ice);
+            else Label(usingPad?"Gauche / droite pour régler le curseur":"Glissez pour ajuster la vue. Touchez Viser pour zoomer.",x,285,656,16,Ice);
             Box(x,332,656,1,Hairline);
-            Label(Mobile?"Commandes tactiles":"Clavier",x,365,221,17,Paper);
-            if(Mobile) Label("Joystick à gauche   •   Tir à droite",x+230,365,426,17,Ice);
+            Label(usingPad?"Manette":Mobile?"Commandes tactiles":"Clavier",x,365,221,17,Paper);
+            if(usingPad) Label(PadKey("A   Valider     B   Retour","Croix   Valider     Rond   Retour"),x+230,365,426,17,Ice);
+            else if(Mobile) Label("Joystick à gauche   •   Tir à droite",x+230,365,426,17,Ice);
             else if(Button(qwerty?"QWERTY":"AZERTY",x+230,354,426)) qwerty=!qwerty;
             Label(Mobile?"Fréquence cible":"Qualité graphique",x,426,221,17,Paper);
             string preset=Mobile?(graphics>0?"60 images/s":"30 images/s"):(graphics>0?"Élevée":"Économique");
             if(Button(preset,x+230,415,426)) graphics=1-graphics;
             Label("Mouvements réduits",x,487,221,17,Paper);
             if(Button(reducedMotion?"Activés":"Désactivés",x+230,476,426)) reducedMotion=!reducedMotion;
-            if(!Mobile) Label((qwerty?"WASD   •   Q":"ZQSD   •   A")+" X C    •    Sélection de 1 à 5 sans Maj",x,544,656,15,Dim);
+            if(usingPad) Label("Stick gauche ou croix directionnelle pour naviguer",x,544,656,15,Dim);
+            else if(!Mobile) Label((qwerty?"WASD   •   Q":"ZQSD   •   A")+" X C    •    Sélection de 1 à 5 sans Maj",x,544,656,15,Dim);
             if(Button("Enregistrer",x+339,589,317,true,50)) {ApplySettings();SetMode(back);}
             if(Mobile || Application.isEditor || back!=ScreenMode.Home || Online) return;
             bool small=Button("Test 720p",x,589,153,false,50);
@@ -315,7 +324,7 @@ namespace Sillage
             Key(2,"Prochain refuge",Paper,legendRing);
             Key(3,"Courant ascendant",Ice);
             if(human.onboard) Key(4,"Trajet de la plateforme",Gold);
-            if(Button(Mobile?"Fermer":"Fermer    /    M",info,586,275)) SetMode(ScreenMode.Play);
+            if(Button(Mobile||usingPad?"Fermer":"Fermer    /    M",info,586,275)) SetMode(ScreenMode.Play);
         }
 
         void DrawMap(float x,float y,float w,bool big)
@@ -416,7 +425,7 @@ namespace Sillage
             if(rules.construction) {
                 Box(x,573,286,35,Ink);
                 Label(human.bag.materials+" BOIS",x+12,579,75,15,Gold);
-                Label(Mobile?"10 par pièce":(qwerty?"Q":"A")+"   Mur     X   Sol     C   Rampe",x+90,579,185,14,Paper);
+                Label(usingPad?"R3   Construire":Mobile?"10 par pièce":(qwerty?"Q":"A")+"   Mur     X   Sol     C   Rampe",x+90,579,185,14,Paper);
             }
         }
 
@@ -435,12 +444,12 @@ namespace Sillage
                 Label(bag.ammo.ToString(),width-97,575,61,18,Dim);
                 if(human.rounds==0) {
                     Box(width-188,531,162,31,Ink);
-                    Center(bag.ammo>0?"R   RECHARGER":"À SEC",width-188,535,162,15,Gold);
+                    Center(bag.ammo>0?(usingPad?PadKey("X","Carré"):"R")+"   RECHARGER":"À SEC",width-188,535,162,15,Gold);
                 }
             }
             if(!Mobile) {
                 Box(left,578,267,32,Ink);
-                Center("TAB   Sac     •     B   Emote     •     G   Roue",left+4,583,259,14,Paper);
+                Center(usingPad?PadKey("Y   Sac     •     LB / RB   Équipement","Triangle   Sac     •     L1 / R1   Équipement"):"TAB   Sac     •     B   Emote     •     G   Roue",left+4,583,259,14,Paper);
             }
             for(int n=0;n<6;n++) {
                 float x=left+n*74;
@@ -451,7 +460,7 @@ namespace Sillage
                 Box(x,618,67,76,selected?Gold:Ink);
                 if(selected) Box(x,612,67,3,Gold);
                 else if(item!=Items.Empty) Box(x,618,67,3,accent);
-                if(!Mobile) Label(SlotKeys[n],x+6,623,18,14,content);
+                if(!Mobile && !usingPad) Label(SlotKeys[n],x+6,623,18,14,content);
                 if(item==Items.Empty) {
                     Box(x+27,660,13,2,Hairline);
                     continue;
@@ -499,7 +508,7 @@ namespace Sillage
             Label(zone.moving?"BRUME":"REFUGE",edge+8,194,75,15,zone.moving?Mist:Paper);
             Label(Timer(zone.remaining),edge+84,191,70,19,Paper,TextAnchor.MiddleRight);
             Label("PHASE "+Mathf.Min(zone.phase+1,rules.phases.Length),edge+8,220,70,12,Dim);
-            Label(Mobile?"CARTE":"M CARTE",edge+85,220,69,12,Ice,TextAnchor.MiddleRight);
+            Label(usingPad?PadKey("VIEW","SHARE"):Mobile?"CARTE":"M CARTE",edge+85,220,69,12,Ice,TextAnchor.MiddleRight);
             Anchor(basis,cx,0);
             Compass();
             if(!p.Air) {
@@ -517,8 +526,8 @@ namespace Sillage
                 string hint=p.onboard?"ESPACE    /    SAUTER     "+Mathf.CeilToInt(FlightTime-elapsed)+" s":
                     p.diving?"ESPACE    /    OUVRIR LE PLANEUR":
                     p.CanFold?"ESPACE    /    REPLIER LE PLANEUR":wings[glider].ToUpperInvariant()+"    /    PLANEUR OUVERT";
-                Center(Mobile?hint.Replace("ESPACE    /    ",""):hint,cx-237,570,474,19,Gold);
-                Center(Mobile?"Glissez à droite pour regarder autour de vous":(qwerty?"WASD":"ZQSD")+"    DIRIGER      •      M    CARTE      •      ÉCHAP    OPTIONS",cx-237,602,474,14,Paper);
+                Center(usingPad?hint.Replace("ESPACE",PadKey("A","CROIX")):Mobile?hint.Replace("ESPACE    /    ",""):hint,cx-237,570,474,19,Gold);
+                Center(usingPad?"Stick gauche   Diriger     •     Stick droit   Regarder":Mobile?"Glissez à droite pour regarder autour de vous":(qwerty?"WASD":"ZQSD")+"    DIRIGER      •      M    CARTE      •      ÉCHAP    OPTIONS",cx-237,602,474,14,Paper);
                 for(int i=0;i<3;i++) {
                     var screen=lens.WorldToViewportPoint(Island.Landmarks[i]+Vector3.up*15);
                     float left=screen.x*width-86,top=(1-screen.y)*Screen.height/uiScale-verticalMargin;
@@ -546,7 +555,7 @@ namespace Sillage
             }
             if(p.visual.Performing) {
                 Box(cx-145,477,290,38,Ink);
-                Center(Mobile?"Bougez pour interrompre":"B    •    Interrompre l’emote",cx-145,483,290,16,Paper);
+                Center(Mobile||usingPad?"Bougez pour interrompre":"B    •    Interrompre l’emote",cx-145,483,290,16,Paper);
             } else if(!preparingThrow) LootPrompt();
             if(p.action>0) {
                 Center(p.gun?"RECHARGEMENT":"UTILISATION",cx-126,492,252,16,Paper);
@@ -555,11 +564,11 @@ namespace Sillage
             if(choice>=0) {
                 Box(cx-211,500,422,68,Ink);
                 Center((choice==0?"MUR":choice==1?"SOL":"RAMPE")+"   /   "+(builds.Valid?"POSER    −10":builds.Reason),cx-210,507,420,17,builds.Valid?Ice:Red);
-                Center(Mobile?"Touchez une pièce pour en changer":"R   Pivoter      •      Clic droit   Quitter",cx-210,537,420,15,Paper);
+                Center(usingPad?PadKey("LB/RB  Pièce   X  Pivoter   RT  Poser   LT  Sortir","L1/R1  Pièce   Carré  Pivoter   R2  Poser   L2  Sortir"):Mobile?"Touchez une pièce pour en changer":"R   Pivoter      •      Clic droit   Quitter",cx-210,537,420,15,Paper);
             }
             if(Items.Grenade(bag.Hand) && choice<0 && !bag.tool) {
                 Box(cx-207,515,414,34,Ink);
-                Center(Mobile?(preparingThrow?"Relâchez pour lancer":"Maintenez Utiliser pour viser"):
+                Center(usingPad?(preparingThrow?"Relâchez pour lancer":PadKey("Maintenez RT pour viser","Maintenez R2 pour viser")):Mobile?(preparingThrow?"Relâchez pour lancer":"Maintenez Utiliser pour viser"):
                     preparingThrow?"Relâcher pour lancer    •    Clic droit pour annuler":"Maintenir le clic gauche pour viser",cx-203,520,406,15,Gold);
             }
         }

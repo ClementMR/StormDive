@@ -112,6 +112,24 @@
           "type": "Button",
           "expectedControlType": "Button",
           "id": "3be0c7f8-958f-4581-88d1-2d8249ba474f"
+        },
+        {
+          "name": "Construction",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "c4845d3e-6351-46b2-b5b9-7c0aaceb9db7"
+        },
+        {
+          "name": "Precedent",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "d08929e4-1668-4cd7-b8a9-11d2a2b995a5"
+        },
+        {
+          "name": "Suivant",
+          "type": "Button",
+          "expectedControlType": "Button",
+          "id": "d2640994-2296-40f5-8b41-994911e9a2af"
         }
       ],
       "bindings": [
@@ -204,6 +222,41 @@
           "id": "a7a888da-12f7-4346-843d-918a76e6d1af",
           "action": "Rampe",
           "path": "<Keyboard>/c"
+        },
+        {
+          "id": "0f76eb58-c4a3-4bd9-b797-0986f6f9cff3",
+          "action": "Saut",
+          "path": "<Gamepad>/buttonSouth"
+        },
+        {
+          "id": "da81ba2c-a0be-4c20-bfde-b0b60cdf983d",
+          "action": "Sprint",
+          "path": "<Gamepad>/leftStickPress"
+        },
+        {
+          "id": "1469db6e-5b3d-44eb-87ca-c1f9fc3d2fda",
+          "action": "Bas",
+          "path": "<Gamepad>/buttonEast"
+        },
+        {
+          "id": "bd0712f5-5b31-4fdd-897e-db91101499bc",
+          "action": "Outil",
+          "path": "<Gamepad>/dpad/left"
+        },
+        {
+          "id": "20f91716-6fe3-4687-9e31-b58a29bd4ef6",
+          "action": "Construction",
+          "path": "<Gamepad>/rightStickPress"
+        },
+        {
+          "id": "465244b9-b065-40ba-9ec3-c6afa5618436",
+          "action": "Precedent",
+          "path": "<Gamepad>/leftShoulder"
+        },
+        {
+          "id": "9cbe7f79-b3ff-48dd-afdd-ac3e6de53190",
+          "action": "Suivant",
+          "path": "<Gamepad>/rightShoulder"
         }
       ]
     },
@@ -256,6 +309,26 @@
           "id": "4102a0a9-ec74-4906-8a0d-ac3926c8ce64",
           "action": "Prendre",
           "path": "<Keyboard>/e"
+        },
+        {
+          "id": "e867569d-b6dc-4b4c-a7b7-82c1071bd827",
+          "action": "Feu",
+          "path": "<Gamepad>/rightTrigger"
+        },
+        {
+          "id": "c61b0811-26d4-49de-a47e-6d8937df9e03",
+          "action": "Viser",
+          "path": "<Gamepad>/leftTrigger"
+        },
+        {
+          "id": "e5c09f0d-b536-4a67-a4a1-fb7643443e43",
+          "action": "Recharger",
+          "path": "<Gamepad>/buttonWest"
+        },
+        {
+          "id": "fd86b9b6-9928-4818-bba2-4edb8680004e",
+          "action": "Prendre",
+          "path": "<Gamepad>/buttonWest"
         }
       ]
     },
@@ -297,6 +370,21 @@
           "id": "8bdd4803-b533-47f6-811e-f84f216b46cc",
           "action": "Pivoter",
           "path": "<Keyboard>/r"
+        },
+        {
+          "id": "b0b3e729-6aab-49c6-a062-14bf8f6691ed",
+          "action": "Poser",
+          "path": "<Gamepad>/rightTrigger"
+        },
+        {
+          "id": "84538aca-4089-4db4-9828-8c0dce2a0cc9",
+          "action": "Sortir",
+          "path": "<Gamepad>/leftTrigger"
+        },
+        {
+          "id": "4733a99c-443a-4393-bfdd-ee890753b9d9",
+          "action": "Pivoter",
+          "path": "<Gamepad>/buttonWest"
         }
       ]
     },
@@ -360,6 +448,26 @@
           "id": "82cdf3f8-6c8f-4059-86e2-39803bab0cf2",
           "action": "Expressions",
           "path": "<Keyboard>/g"
+        },
+        {
+          "id": "b85dc371-16a4-4b82-ba4d-01fba71aeac7",
+          "action": "Pause",
+          "path": "<Gamepad>/start"
+        },
+        {
+          "id": "db7ff861-4c62-48ee-a516-5ec1938af638",
+          "action": "Carte",
+          "path": "<Gamepad>/select"
+        },
+        {
+          "id": "7ef77178-501f-4fd0-a8f5-06a24437fc71",
+          "action": "Sac",
+          "path": "<Gamepad>/buttonNorth"
+        },
+        {
+          "id": "e61fc64f-b960-4a41-8a61-bf452dcc48d9",
+          "action": "Expressions",
+          "path": "<Gamepad>/dpad/right"
         }
       ]
     }

@@ -97,6 +97,7 @@ namespace Sillage
         }
         public void SetMode(ScreenMode next)
         {
+            if(next!=mode) ResetPadMenu();
             if(Mobile && next!=mode) ResetFingers();
             mode=next;
             if(next!=ScreenMode.Turbine)pendingTurbine=null;
@@ -257,6 +258,7 @@ namespace Sillage
                 SetDisplayMode(!Screen.fullScreen);
             TickNetwork();
             if(testMode && round)CompeteForLoot();
+            if(!automation) PollGamepad();
             if(Mobile) PollTouch();
             if(!automation) MenuKeys();
             if(!round) {OrbitV2();UpdateShowcase();return;}

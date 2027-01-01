@@ -17,15 +17,27 @@ namespace Sillage
 
         bool Down(InputAction action)=>action.WasPressedThisFrame() || (Mobile && touchDown.Contains(action.name));
         bool Holding(InputAction action)=>action.IsPressed() || (Mobile && touchHeld.Contains(action.name));
-        Vector2 ViewDelta()=>Mobile ? swipe*sensitivity : motion["Vue"].ReadValue<Vector2>()*sensitivity;
+        Vector2 ViewDelta()
+        {
+            var delta=Mobile?swipe:motion["Vue"].ReadValue<Vector2>();
+            if(usingPad && Gamepad.current!=null)
+                delta+=Gamepad.current.rightStick.ReadValue()*1440f*Mathf.Min(Time.unscaledDeltaTime,.1f);
+            return delta*sensitivity;
+        }
+
         internal static Vector2 TouchMovement(Vector2 offset)
         {
             // L'interface a son origine en haut à gauche. Le jeu avance vers +Z.
             return new Vector2(offset.x,-offset.y);
         }
-        Vector2 MoveAxes()=>Mobile ? TouchMovement(stick) : new Vector2(
-            motion["Droite"].ReadValue<float>()-motion["Gauche"].ReadValue<float>(),
-            motion["Avant"].ReadValue<float>()-motion["Arriere"].ReadValue<float>());
+        Vector2 MoveAxes()
+        {
+            if(usingPad && Gamepad.current!=null) return PadMovement(Gamepad.current);
+            if(Mobile) return TouchMovement(stick);
+            return Vector2.ClampMagnitude(new Vector2(
+                motion["Droite"].ReadValue<float>()-motion["Gauche"].ReadValue<float>(),
+                motion["Avant"].ReadValue<float>()-motion["Arriere"].ReadValue<float>()),1);
+        }
 
         void ResetFingers()
         {
@@ -128,7 +140,7 @@ namespace Sillage
 
         string TouchField(string title,string id,string value,int limit,Rect rect)
         {
-            if(TouchClick(rect)) {
+            if(PadClick(rect) || TouchClick(rect)) {
                 editing=id;
                 keyboard=TouchScreenKeyboard.Open(value,id=="port"?TouchScreenKeyboardType.NumberPad:
                     TouchScreenKeyboardType.Default,false,false,false,false,"",limit);

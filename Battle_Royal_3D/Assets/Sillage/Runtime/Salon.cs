@@ -8,7 +8,8 @@ namespace Sillage
         static readonly Color Hairline=new(.77f,.87f,.95f,.21f);
 
         static bool Over(Rect rect)=>rect.Contains(Event.current.mousePosition);
-        bool Click(Rect rect)=>!automation && (Mobile?TouchClick(rect):GUI.Button(rect,GUIContent.none,GUIStyle.none));
+        bool Click(Rect rect,bool primary=false)=>!automation &&
+            (PadClick(rect,primary:primary) || (Mobile?TouchClick(rect):GUI.Button(rect,GUIContent.none,GUIStyle.none)));
 
         bool Tab(string title,float x,float y,float w,bool active=false,float h=56)
         {
@@ -65,12 +66,12 @@ namespace Sillage
             if(home) {
                 Label("VERSION   2.0",53,674,130,15,Dim);
                 Box(187,675,1,23,Hairline);
-                Label(Mobile?"TACTILE":qwerty?"QWERTY":"AZERTY",211,674,112,15,Dim);
+                Label(usingPad?PadKey("MANETTE","PLAYSTATION"):Mobile?"TACTILE":qwerty?"QWERTY":"AZERTY",211,674,112,15,Dim);
                 if(measurement!=null) Label(measurement,330,674,width-885,15,Ice);
-                if(Tab((Mobile?"":"B    •    ")+gestures[emote].ToUpperInvariant(),width-548,657,230)) mannequin.Gesture(emote);
+                if(Tab((Mobile||usingPad?"":"B    •    ")+gestures[emote].ToUpperInvariant(),width-548,657,230)) mannequin.Gesture(emote);
             } else if(Tab("‹    RETOUR AU SALON",31,657,229)) EnterSalon(ScreenMode.Home);
             Box(width-306,675,1,23,Hairline);
-            Label("Glisser pour faire pivoter",width-282,673,205,15,Dim);
+            Label(usingPad?PadKey("A  Valider   •   B  Retour","Croix  Valider   •   Rond  Retour"):"Glisser pour faire pivoter",width-282,673,205,15,Dim);
             if(Tab("0°",width-86,657,67)) turn=0;
             GUI.matrix=basis;
         }
@@ -102,7 +103,7 @@ namespace Sillage
             float end=x+w-34+hover*5;
             Stroke(new(end-9,y+26),new(end,y+35),tint,3);
             Stroke(new(end,y+35),new(end-9,y+44),tint,3);
-            return Click(r);
+            return Click(r,!lan);
         }
 
         void Lobby()
@@ -211,7 +212,7 @@ namespace Sillage
                 if(Click(rect)) {SetMode(ScreenMode.Play);PlayGesture(i);}
             }
             if(Tab("FERMER",cx-70,320,140)) SetMode(ScreenMode.Play);
-            Center(Mobile?"Touchez une emote pour la jouer":"B    •    "+gestures[emote]+"      /      G    •    Retour",cx-290,601,580,17,Paper);
+            Center(usingPad?PadKey("A   Jouer    •    B   Retour","Croix   Jouer    •    Rond   Retour"):Mobile?"Touchez une emote pour la jouer":"B    •    "+gestures[emote]+"      /      G    •    Retour",cx-290,601,580,17,Paper);
         }
     }
 }

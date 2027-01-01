@@ -7,9 +7,19 @@ namespace Sillage
         int inspected;
         bool movingItem, releaseTrigger;
         Drop exchange;
+        string PickupKey=>usingPad?PadKey("X   ","Carré   "):Mobile?"":"E   ";
 
         void SelectLoadout(float wheel)
         {
+            if(rules.construction && Down(motion["Construction"])) {
+                Choose(choice<0?0:-1);
+                return;
+            }
+            int step=Down(motion["Suivant"])?1:Down(motion["Precedent"])?-1:0;
+            if(step!=0) {
+                if(choice>=0) {Choose((choice+step+3)%3);return;}
+                wheel=-step;
+            }
             var bag=human.bag;
             int slot=-2;
             if(Mathf.Abs(wheel)>.01f) {
@@ -47,7 +57,7 @@ namespace Sillage
             bool repeat=Holding(fire) && (bag.tool || (p.gun && p.gun.automatic));
             if(releaseTrigger || (!click && (!repeat || p.action>0))) return;
             if(!p.gun && !bag.tool) {
-                if(bag.Hand==Items.Empty) Notify(Mobile?"Ramasser une arme":"E   Ramasser une arme");
+                if(bag.Hand==Items.Empty) Notify(PickupKey+"Ramasser une arme");
                 else if(bag.Hand==Items.Heal && p.hp>=100) Notify("Santé au maximum");
                 else if(bag.Hand==Items.Shield && p.shield>=100) Notify("Bouclier au maximum");
                 else p.Use();
@@ -100,14 +110,14 @@ namespace Sillage
             if(nearby.Turbine) {
                 Box(x,420,428,65,Ink);
                 Box(x,420,4,65,Gold);
-                Center((Mobile?"":"E   ")+"CHOISIR     /     CAISSE À TURBINE",x,428,428,16,Gold);
+                Center(PickupKey+"CHOISIR     /     CAISSE À TURBINE",x,428,428,16,Gold);
                 Center("L’ouverture déclenche un courant bruyant",x,455,428,14,Paper);
                 return;
             }
             Box(x,420,428,weapon?65:41,Ink);
             Box(x,420,4,weapon?65:41,full?Gold:Ice);
             string action=item.item==Items.Crate?"OUVRIR":full?"ÉCHANGER…":"PRENDRE";
-            Center((Mobile?"":"E   ")+action+"     /     "+Items.Name(item.item,rules.weapons)+"   "+Quantity(item),
+            Center(PickupKey+action+"     /     "+Items.Name(item.item,rules.weapons)+"   "+Quantity(item),
                 x,428,428,16,Paper);
             if(weapon) {
                 var w=rules.weapons[item.item];
@@ -219,7 +229,7 @@ namespace Sillage
                 Row("Utilisation",(heal?table.bandageSeconds:table.shieldSeconds)+" s");
                 Row("Commande","Clic gauche");
             } else {
-                Label("E   Ramasser un objet à proximité",x,line,282,15,Dim);
+                Label(PickupKey+"Ramasser un objet à proximité",x,line,282,15,Dim);
             }
         }
 
@@ -275,6 +285,8 @@ namespace Sillage
                 else {
                     Label("COMMANDES",left+330,330,285,13,Ice);
                     string[] keys=Mobile?new[]{"Tir ou utilisation à droite","Viser pour zoomer","Recharger près du tir","Toucher une case pour équiper","Piolet dans la première case","Sac pour gérer les objets"}:new[]{"Clic gauche    Tirer ou utiliser","Clic droit    Viser","R    Recharger","1 à 5    Équiper","Molette    Parcourir les objets","F    Piolet"};
+                    if(usingPad) keys=new[]{PadKey("RT","R2")+"    Tirer ou utiliser",PadKey("LT","L2")+"    Viser",
+                        PadKey("X","Carré")+"    Prendre ou recharger",PadKey("LB / RB","L1 / R1")+"    Équipement","←    Piolet","→    Emotes"};
                     for(int i=0;i<keys.Length;i++) Label(keys[i],left+330,377+28*i,292,15,Dim);
                 }
             }
@@ -302,7 +314,7 @@ namespace Sillage
             }
             if(Button(trading?"Annuler":"Reprendre",xButton,526,278)) SetMode(ScreenMode.Play);
             Box(left,596,944,1,new Color(.2f,.36f,.42f));
-            if(!Mobile) Label("TAB   /   ÉCHAP     Fermer",left,612,290,15,Paper);
+            if(usingPad || !Mobile) Label(usingPad?PadKey("B   Fermer","Rond   Fermer"):"TAB   /   ÉCHAP     Fermer",left,612,290,15,Paper);
             Label("Les munitions en réserve sont partagées entre les armes.",left+292,612,652,15,Dim,TextAnchor.MiddleRight);
         }
     }

@@ -36,7 +36,10 @@ namespace Sillage
             GUI.SetNextControlName(id);
             GUI.skin.settings.cursorColor=Paper;
             GUI.skin.settings.selectionColor=new Color(.14f,.48f,.6f,.85f);
-            return GUI.TextField(new Rect(x,y+24,w,41),value,limit,entry);
+            var rect=new Rect(x,y+24,w,41);
+            value=GUI.TextField(rect,value,limit,entry);
+            if(PadClick(rect)) GUI.FocusControl(id);
+            return value;
         }
         int Adjust(string label,int value,int min,int max,float x,float y)
         {

@@ -18,6 +18,28 @@ Après les trois compilations Unity, lancez `pwsh -File ./Package-Builds.ps1` de
 
 Joignez les trois archives et `SHA256SUMS.txt` à la release. Les dossiers de débogage Unity sont exclus.
 
+## Manettes Xbox et PlayStation
+
+Sur Windows, Linux et Android, utilisez une manette reconnue par Unity comme manette de jeu. Bougez un stick ou pressez un bouton pour activer les indications de la manette. Sur téléphone, touchez l’écran pour retrouver les commandes tactiles. Selon le pilote, une manette PlayStation peut être identifiée comme une manette générique et afficher les lettres Xbox.
+
+| Action | Xbox | PlayStation |
+|---|---|---|
+| Naviguer dans les menus | Stick gauche ou croix directionnelle | Stick gauche ou croix directionnelle |
+| Valider / revenir | A / B | Croix / Rond |
+| Se déplacer / regarder | Stick gauche / droit | Stick gauche / droit |
+| Sprinter / s’accroupir ou glisser en sprint | Clic du stick gauche / B | L3 / Rond |
+| Sauter, ouvrir ou replier le planeur | A | Croix |
+| Viser / tirer ou utiliser | LT / RT | L2 / R2 |
+| Interagir à proximité, sinon recharger | X | Carré |
+| Changer d’objet ou de pièce de construction | LB / RB | L1 / R1 |
+| Mode construction | Clic du stick droit | R3 |
+| Pivoter / poser / quitter la construction | X / RT / LT | Carré / R2 / L2 |
+| Inventaire | Y | Triangle |
+| Piolet / roue des emotes | Croix gauche / droite | Croix gauche / droite |
+| Carte / pause | View / Menu | Share ou Create / Options |
+
+En jeu, le haut de la croix directionnelle fait avancer et le bas fait reculer. Dans les réglages, ajustez les curseurs avec gauche et droite. Dans le salon, le stick droit fait pivoter le personnage. Utilisez le clavier du PC ou le clavier virtuel Android pour saisir du texte.
+
 ## Android
 
 L’APK de test se trouve dans `Battle_Royal_3D/Builds/Android/STORMDIVE.apk`. Transférez-le sur un téléphone Android ARM64, ouvrez-le et installez-le. Le jeu fonctionne en paysage. Pour le recompiler, installez Android Build Support avec le SDK, le NDK et OpenJDK dans Unity Hub, activez Android dans les profils de compilation, puis choisissez **STORMDIVE → Compiler pour Android**.

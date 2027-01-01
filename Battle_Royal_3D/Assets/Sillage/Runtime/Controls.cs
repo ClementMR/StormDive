@@ -54,7 +54,7 @@ namespace Sillage
             // La lettre M est à droite de L sur un clavier français.
             var map=menus["Carte"];
             if(qwerty) map.RemoveBindingOverride(0);
-            else map.ApplyBindingOverride("<Keyboard>/semicolon");
+            else map.ApplyBindingOverride(0,"<Keyboard>/semicolon");
         }
         void ConfigureMaps()
         {
@@ -66,7 +66,7 @@ namespace Sillage
         }
         void MenuKeys()
         {
-            if(Down(menus["Pause"])) {
+            if(Down(menus["Pause"]) || (mode!=ScreenMode.Play && Gamepad.current?.buttonEast.wasPressedThisFrame==true)) {
                 if(mode==ScreenMode.Network){LeaveRoom();return;}
                 if(mode==ScreenMode.Settings) {ApplySettings();SetMode(back);}
                 else if(mode==ScreenMode.Locker || mode==ScreenMode.Arsenal) EnterSalon(ScreenMode.Home);
@@ -76,7 +76,7 @@ namespace Sillage
             } else if(Down(menus["Sac"])) {
                 if(mode==ScreenMode.Inventory) SetMode(ScreenMode.Play);
                 else if(mode==ScreenMode.Play && !human.Air) { EndGesture(); OpenBag(); }
-            } else if(Down(menus["Expressions"])) {
+            } else if(Down(menus["Expressions"]) && (mode==ScreenMode.Play || !usingPad)) {
                 if(mode==ScreenMode.Gestures) SetMode(ScreenMode.Play);
                 else if(mode==ScreenMode.Play && human.Ground && !human.sliding) SetMode(ScreenMode.Gestures);
             } else if(Down(menus["Emote"])) {
@@ -113,7 +113,7 @@ namespace Sillage
             float Read(string id)=>motion[id].ReadValue<float>();
             Vector2 axes=MoveAxes();
             Vector3 local=new(axes.x,0,axes.y);
-            Vector3 direction=p.transform.rotation*local.normalized;
+            Vector3 direction=p.transform.rotation*local;
             // Espace pendant un saut depuis un toit déploie aussi le planeur.
             if(jump && !p.Air && !p.Ground && p.ToggleGlider()) jump=false;
             if(p.Air) {
